@@ -41,9 +41,20 @@ There is nothing to set up. A button in the line over the message box hides the 
 | `/loft left`, `/loft right` | Move the house to the other side of the window |
 | `/loft off`, `/loft on` | Take the whole look off, or put it back |
 
-**No house in sight?** The chat itself has to be about 1,180 pixels wide: a window of about 1,480 with the sidebar open, or a smaller one with the sidebar closed. Where there is less, the house steps aside by itself, and `/loft` tells you so. It steps aside for a side panel too, and comes back when the panel is closed.
+### Three things to try
 
-**On the wrong side?** It stands across from the sidebar, and goes by the language of your computer. If your app is in another language, `/loft left` or `/loft right` puts it right for good.
+1. Ask for something that needs your choice, such as *"Ask me which of two names I like better"*. The companion stops where it is and waves until you answer.
+2. Ask for helpers: *"Use three agents at once to read the README, the tests and the code"*. Each moves in with a tag of its task, and three at once earn a trophy.
+3. Ask for a test run and a commit: *"Run the tests, and commit if they pass"*. The line over the message box shows how the run went, and both count on the shelf in the gym.
+
+### When something is off
+
+- **No house in sight?** The chat itself has to be about 1,180 pixels wide: a window of about 1,480 with the sidebar open, or a smaller one with the sidebar closed. Where there is less, the house steps aside by itself, and `/loft` tells you so. It steps aside for a side panel too, and comes back when the panel is closed.
+- **The colors changed, but there is no house and no picture behind the chat?** The system is asked for less transparency, and then the app covers the picture. On Windows, turn on *Settings > Personalization > Colors > Transparency effects*. On a Mac, turn off *System Settings > Accessibility > Display > Reduce transparency*.
+- **The house stands still?** The app holds it still where the system is asked for less motion, or where the computer is too busy to draw it.
+- **It is on the wrong side?** It stands across from the sidebar, and goes by the language of your computer. If your app is in another language, `/loft left` or `/loft right` puts it right for good.
+
+Something else? [Open an issue](https://github.com/Arielkuznets/pixel-loft/issues) and say which system and which version of the app you have. A picture helps. Pictures of it on a Mac, or in English, are welcome too.
 
 ## The house
 
@@ -98,7 +109,7 @@ The whole window behind the chat is one SVG, and it is a function of the clock: 
 | `hooks/growth.ts` | The counts behind the plant and the trophies |
 | `hooks/house/` | The drawing: rooms, furniture, the companion, its round, the writing |
 | `hooks/reply.ts`, `words.ts`, `draw.ts`, `card.ts` | The look of the chat itself |
-| `tests/` | 87 tests, from the length of a quote to a whole session |
+| `tests/` | 89 tests, from the length of a quote to a whole session |
 
 To work on it:
 
