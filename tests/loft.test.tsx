@@ -152,6 +152,28 @@ test('/loft off takes all of it off, and a stored off stays off', async ($, on) 
   expect(asked.themes).toHaveLength(2)
 })
 
+test('/loft where there is no room for a house says so, and does not hide it', async ($, on) => {
+  const { clock } = engine(on)
+  await $.session.start(START)
+  await clock.advance(MOVING * 1000 + 50)
+  const measure = async (pane: number) => {
+    const beside = { plugin: 'pixel-loft', surface: 'desktop', component: 'BesidePrompt', requestId: 'beside', viewport: { columns: 98, rows: 60 } }
+    const side = await $.ui.mount({ ...beside, props: { maxColumns: 0, floatRows: 0, floatColumns: pane, isWorking: false, view: {} } } as never)
+    await side.unmount()
+    const band = await $.ui.mount({ ...BAND, viewport: { columns: 98, rows: 60 } } as never)
+    await band.unmount()
+  }
+  const loft = async (args = '') => (await $.command.run({ command: 'loft', args } as never) as { text?: string }).text
+  // A chat 960 across: the words fill most of it
+  await measure(122)
+  expect(await drawn($)).not.toMatch(/class="walk"/)
+  for (const wish of ['', 'show', 'hi']) expect(await loft(wish)).toMatch(/no room for the house/)
+  // With room again, it is there
+  await measure(189)
+  expect(await drawn($)).toMatch(/class="walk"/)
+  expect(await loft()).toMatch(/hidden/)
+})
+
 describe('the button', () => {
   test('sends the house away and brings it back, each in one move', async ($, on) => {
     const { clock } = engine(on)

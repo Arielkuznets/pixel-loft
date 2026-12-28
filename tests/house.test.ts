@@ -8,7 +8,7 @@ import { crewOf, freePost } from '../hooks/house/helpers'
 import { BOARD, FLOORS, LOOP, SWAPS, WRITE, placeAt } from '../hooks/house/motion'
 import { plant, stageOf } from '../hooks/house/plant'
 import { QUOTES } from '../hooks/house/quotes'
-import { CALLS, HELLOS, HOUSE_WIDTH, REPLIES, replyTo, roomFor, roundOf, scene } from '../hooks/house/scene'
+import { CALLS, HELLOS, HOUSE_WIDTH, REPLIES, crowdedFrom, replyTo, roomFor, roundOf, scene } from '../hooks/house/scene'
 import { skyAt, sunHours } from '../hooks/house/sky'
 import { TROPHIES } from '../hooks/house/trophies'
 import { CYCLE, chalkAt, chalkWidth, wrapWords } from '../hooks/house/writing'
@@ -167,6 +167,21 @@ describe('the room it has', () => {
       expect(bare.includes('animation')).toBe(false)
       expect(bare.length).toBeGreaterThan(3000)
     }
+  })
+
+  test('is given up in a window so much wider than the chat that a panel must be open in it', () => {
+    // Panes in letters, as the app gives them
+    const crowded = (pixels: number) => crowdedFrom({ pane: Math.floor(pixels / 7.87), words: 98 })
+    // The chat beside the sidebar at its widest, and beside none
+    for (const [window, sidebar] of [[1920, 430], [2560, 430], [3440, 296], [1512, 0]] as const) expect(crowded(window - sidebar)).toBeGreaterThan(window + 100)
+    // With a panel open too, in windows wide enough to keep room for a house beside the words
+    for (const [window, sidebar, panel] of [[1920, 296, 440], [2560, 296, 820], [2560, 0, 1000], [3440, 296, 1500]] as const) {
+      const pane = window - sidebar - panel
+      expect(roomFor({ pane: Math.floor(pane / 7.87), words: 98 })).toBeGreaterThan(0)
+      expect(crowded(pane)).toBeLessThan(window)
+    }
+    expect(scene(PALETTE, HOUSE, ROOM, 2150)).toMatch(/@media \(min-width:2150px\)\{\.low\{display:none\}\}/)
+    expect(draw(START)).not.toMatch(/display:none/)
   })
 
   test('is never passed, whatever the size of the window', () => {

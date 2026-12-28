@@ -5,7 +5,7 @@ import type { Limit, Run } from '../types'
 import { trophyCard } from './card'
 import { houseIcon, icon, spinner, thinker } from './draw'
 import { gitWork, sent, wrote } from './growth'
-import { type ChatWidth, roomFor } from './house/scene'
+import { type ChatWidth, crowdedFrom, roomFor } from './house/scene'
 import { answered, ask, follow, greet, grow, houseNow, isShown, join, leave, muster, open, redraw, show, stand } from './loft'
 import { LOOK, backdropOf } from './look'
 import { PALETTE } from './palette'
@@ -34,6 +34,7 @@ const REDRAW_MINUTES = 2.5
 const NARROW = 80
 // The house takes this much of the window's width
 const HOUSE_SHARE = 0.19
+const NO_ROOM = 'there is no room for the house beside this chat. Widen the window, or close the sidebar or a panel.'
 // Rows that arrive as the person's but were sent by something else
 const NOT_TYPED = new Set(['task-notification', 'scheduled-trigger', 'peer', 'peer-send-message'])
 
@@ -42,9 +43,9 @@ const NOT_TYPED = new Set(['task-notification', 'scheduled-trigger', 'peer', 'pe
 let chat: ChatWidth = {}
 
 function noteWidth($: EngineInterface, seen: ChatWidth) {
-  const before = roomFor(chat)
+  const before = chat
   chat = { ...chat, ...seen }
-  if (roomFor(chat) !== before) $.ui.invalidate('ui.render')
+  if (roomFor(chat) !== roomFor(before) || crowdedFrom(chat) !== crowdedFrom(before)) $.ui.invalidate('ui.render')
 }
 
 // Nobody waits for it, and a failure is a line in the log
@@ -156,12 +157,13 @@ export const register: Register = on => {
   on('command.run', { command: 'loft' }, async ($, e) => {
     const say = (words: string) => ({ text: `loft: ${words}`, isTextDisplayOnly: true }) as const
     const wish = wishOf(e.args)
+    const hasRoom = roomFor(chat) > 0
     switch (wish) {
       case null:
         return { text: WISHES_TEXT, isTextDisplayOnly: true }
       case 'hi':
         await greet($)
-        return say('hi')
+        return say(hasRoom ? 'hi' : NO_ROOM)
       case 'trophies':
         await update($, isCardShown, shown => !shown)
         return say('trophies')
@@ -175,9 +177,11 @@ export const register: Register = on => {
         await wear($, wish === 'on')
         return say(wish)
       default: {
-        const isWanted = wish === '' ? !isShown(await houseNow($)) : wish === 'show'
+        // Where there is no room for it, whoever asks is looking for it
+        const isWanted = wish === '' ? !hasRoom || !isShown(await houseNow($)) : wish === 'show'
         await show($, isWanted)
-        return say(isWanted ? 'shown' : 'hidden, and back with another /loft')
+        if (isWanted) return say(hasRoom ? 'shown' : NO_ROOM)
+        return say('hidden, and back with another /loft')
       }
     }
   })
@@ -300,7 +304,7 @@ export const register: Register = on => {
     // A phone has no margin for a house
     const room = e.surface === 'desktop' ? roomFor(chat) : 0
 
-    return <Svg source={backdropOf(await houseNow($), room)} alt="A pixel house in the margin, and a small creature that works, trains, plays and writes on its blackboard" isInteractive />
+    return <Svg source={backdropOf(await houseNow($), room, crowdedFrom(chat))} alt="A pixel house in the margin, and a small creature that works, trains, plays and writes on its blackboard" isInteractive />
   })
 
   // Over the message box, a line of what the app itself doesn't keep in sight, and the house's own button

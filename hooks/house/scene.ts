@@ -72,18 +72,28 @@ export function roomFor({ pane, words }: ChatWidth): number {
   return margin < LEAST ? 0 : Math.round(Math.min(FULL, margin))
 }
 
+// The app's sidebar stands beside the pane too, and takes up to 430 pixels. In a window wider than the pane by more than
+// that a panel is open, and panels open across from the sidebar, over the place of the house. How wide a letter is
+// differs between computers, so there is some to spare.
+const BESIDE = 660
+
+// The width of window from which on the house would stand under a panel. The mod knows the width of the chat alone, and
+// the drawing that of its window, so the drawing is told this one and does the rest.
+export const crowdedFrom = ({ pane }: ChatWidth) => (pane ? Math.ceil((pane * LETTER + BESIDE) / 50) * 50 : Infinity)
+
 type Side = House['side']
 export const HOUSE_WIDTH = 268
 
 // The scene grows with the window, by its width or else its height, so the house is scaled back to the room it has
-function fit(room: number, side: Side) {
+function fit(room: number, crowded: number, side: Side) {
   const scale = (grown: number) => short(Math.min(1, room / (HOUSE_WIDTH * grown)), 3)
   const steps = Array.from({ length: 27 }, (_, index) => 1000 + index * 100)
   const wide = steps.map(width => `@media (min-width:${width}px){.fit{transform:scale(${scale((width + 99) / 1600)})}}`).join('')
   const tall = steps.slice(0, 12).map(height => `@media (max-aspect-ratio:8/5) and (min-height:${height - 200}px){.fit{transform:scale(${scale((height - 101) / 1000)})}}`).join('')
   // A window much wider than it is tall shows less of the scene's height
   const low = [[20, 0.9], [22, 0.8], [25, 0.7], [28, 0.56]].map(([ratio, share]) => `@media (min-aspect-ratio:${ratio}/10){.low{transform:scale(${share})}}`).join('')
-  return `.fit,.low{transform-origin:${side === 'left' ? 0 : 1600}px 500px}${wide}${tall}${low}`
+  const aside = Number.isFinite(crowded) ? `@media (min-width:${crowded}px){.low{display:none}}` : ''
+  return `.fit,.low{transform-origin:${side === 'left' ? 0 : 1600}px 500px}${wide}${tall}${low}${aside}`
 }
 
 // The house comes and goes a floor at a time, out over the edge of the window
@@ -104,7 +114,7 @@ function sliding(view: 'coming' | 'leaving', since: number, side: Side) {
 
 // The whole window behind the chat, with the house in the margin on one side. Every draw picks the round up where the
 // clock has it, so drawing again never moves the companion.
-export function scene(palette: Palette, house: House, room: number): string {
+export function scene(palette: Palette, house: House, room: number, crowded = Infinity): string {
   const [edge, page, card] = palette.surfaces
   const { side } = house
   const isLeft = side === 'left'
@@ -156,7 +166,7 @@ export function scene(palette: Palette, house: House, room: number): string {
     `.w{font:13px 'Segoe Print','Bradley Hand','Chalkboard SE','Ink Free','Comic Sans MS',cursive;fill:#f0eeec}.s{font:9.5px 'Segoe Print','Bradley Hand','Chalkboard SE','Ink Free',cursive;fill:#ee8f6a}` +
     `.t{font:8px Consolas,Menlo,monospace;fill:${palette.muted}}.n{font:700 9px Consolas,Menlo,monospace;fill:#fdf1eb}.g{font:7.500px Consolas,Menlo,monospace;fill:${palette.text}}.r{font:600 11.5px 'Segoe UI',system-ui,Arial,sans-serif;fill:${edge}}` +
     writingMotion(second, isAsking) + roundAt(second, isAsking) + ALWAYS + PLANT_MOTION + wall.motion +
-    (helpers.length > 0 ? CREW_MOTION : '') + (isAsking ? WAVING_MOTION : '') + (said === null ? '' : REPLY_MOTION) + (slide?.motion ?? '') + fit(room, side)
+    (helpers.length > 0 ? CREW_MOTION : '') + (isAsking ? WAVING_MOTION : '') + (said === null ? '' : REPLY_MOTION) + (slide?.motion ?? '') + fit(room, crowded, side)
   return (
     `${open}<style>${style}</style><defs>${BOARD_CLIP}${defs}${lamp}</defs>${ground}` +
     `<g class="low"><g class="fit">${isLeft ? parts : `<g transform="translate(${1600 - HOUSE_WIDTH - 6} 0)">${parts}</g>`}</g></g></svg>`

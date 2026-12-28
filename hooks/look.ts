@@ -5,10 +5,11 @@ import { scene } from './house/scene'
 import { COLORS, PALETTE } from './palette'
 
 // The last backdrop drawn, for a surface that asks again with nothing changed
-let last: { house: House | null; room: number; source: string } = { house: null, room: 0, source: '' }
+let last = { of: '', source: '' }
 
-export function backdropOf(house: House, room: number): string {
-  if (last.house === null || last.room !== room || JSON.stringify(last.house) !== JSON.stringify(house)) last = { house, room, source: scene(PALETTE, house, room) }
+export function backdropOf(house: House, room: number, crowded: number): string {
+  const of = JSON.stringify([house, room, String(crowded)])
+  if (last.of !== of) last = { of, source: scene(PALETTE, house, room, crowded) }
   return last.source
 }
 
