@@ -1,10 +1,11 @@
 {
   "name": "pixel-loft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A pixel house in the margin of your chat. Its companion codes, trains, plays and writes quotes on a blackboard while you work, and hides at the press of a button.",
   "author": { "name": "Ariel Kuznets", "url": "https://github.com/Arielkuznets" },
   "homepage": "https://github.com/Arielkuznets/pixel-loft",
   "repository": "https://github.com/Arielkuznets/pixel-loft",
+  "license": "MIT",
   "keywords": ["theme", "backdrop", "pixel-art", "companion", "desktop"],
   "types": "./types/index.d.ts",
   "network": { "hosts": [] }

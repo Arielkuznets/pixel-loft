@@ -29,8 +29,6 @@ claude plugin update pixel-loft@pixel-loft
 claude plugin uninstall pixel-loft@pixel-loft
 ```
 
-While this repository is private, only people invited to it can install it, and their computer has to be signed in to GitHub (`gh auth login`, then `gh auth setup-git`).
-
 ## Use
 
 There is nothing to set up. A button in the line over the message box hides the house and brings it back, and these do the rest:
@@ -43,7 +41,9 @@ There is nothing to set up. A button in the line over the message box hides the 
 | `/loft left`, `/loft right` | Move the house to the other side of the window |
 | `/loft off`, `/loft on` | Take the whole look off, or put it back |
 
-The house shows where there is room for it beside the chat. In a narrow window, or with a side panel open, it steps aside by itself.
+**No house in sight?** The chat itself has to be about 1,180 pixels wide: a window of about 1,480 with the sidebar open, or a smaller one with the sidebar closed. Where there is less, the house steps aside by itself, and `/loft` tells you so. It steps aside for a side panel too, and comes back when the panel is closed.
+
+**On the wrong side?** It stands across from the sidebar, and goes by the language of your computer. If your app is in another language, `/loft left` or `/loft right` puts it right for good.
 
 ## The house
 
@@ -76,7 +76,7 @@ The chat gets a matching look too: a line with your usage limits, the last test 
 
 ## What it costs your computer
 
-The app paints its backdrop anew up to 60 times a second for as long as anything in it moves. With the house in view that keeps about one processor core busy, out of the 12 on the laptop it was measured on, an i7-1355U. You will hardly notice it with the power plugged in. On battery you may.
+The app paints its backdrop anew up to 60 times a second for as long as anything in it moves. With the house in view that took about 8% of the processor of a mid-range laptop from 2023, and the graphics chip works along with it. You will hardly notice it with the power plugged in. On battery you may.
 
 It costs next to nothing:
 
@@ -98,7 +98,7 @@ The whole window behind the chat is one SVG, and it is a function of the clock: 
 | `hooks/growth.ts` | The counts behind the plant and the trophies |
 | `hooks/house/` | The drawing: rooms, furniture, the companion, its round, the writing |
 | `hooks/reply.ts`, `words.ts`, `draw.ts`, `card.ts` | The look of the chat itself |
-| `tests/` | 83 tests, from the length of a quote to a whole session |
+| `tests/` | 87 tests, from the length of a quote to a whole session |
 
 To work on it:
 
@@ -111,7 +111,11 @@ claude plugin test ./pixel-loft
 
 ## Good to know
 
-- It draws in the desktop app's Code tab. A terminal shows none of it.
+- It draws in the desktop app's Code tab. A terminal shows none of it. It was made with version 20.3155 of the app, so if nothing shows, update the app first.
 - It has been used on Windows 11 in Hebrew, where the house stands on the left. In a language that reads from the left it stands on the right, across from the sidebar. That side, macOS and Linux are covered by the tests alone so far.
 - This is a fan project, not made or endorsed by Anthropic. The companion is drawn after the mascot of Claude Code.
 - Each quote was looked up word for word in its source. Three of them, by Seneca, Hillel and Rabbi Tarfon, are translated here.
+
+## License
+
+[MIT](LICENSE), for the code and the drawings of the house. The mascot, and the names Claude and Anthropic, belong to Anthropic.
