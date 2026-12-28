@@ -1,3 +1,5 @@
+import { SEEN, UNSEEN } from './house/beat'
+
 export const FONT = 'Cascadia Code, Cascadia Mono, JetBrains Mono, Consolas, monospace'
 // Every text is stretched to this advance, so a drawing measures the same in any of the fonts
 const ADVANCE = 0.58
@@ -82,12 +84,14 @@ export function thinker(): Picture {
   const block = (x: number, y: number, width: number, height: number, color = '', name = '') =>
     `<rect x="${px(x)}" y="${px(y)}" width="${px(width)}" height="${px(height)}"${color && ` fill="${color}"`}${name && ` class="${name}"`}/>`
   const moved = (acts: readonly (readonly string[])[]) => track(acts, value => `transform:translate(${value.split(' ').map(part => `${px(Number(part))}px`).join(',')})`)
-  const shown = (acts: readonly (readonly string[])[]) => track(acts, value => `opacity:${value}`)
+  // Either there or not, or else as strong as it says
+  const shown = (acts: readonly (readonly string[])[]) => track(acts, acts.flat().every(value => value === '0' || value === '1') ? value => (value === '1' ? SEEN : UNSEEN) : value => `opacity:${value}`)
   const only = (act: number, values: readonly string[]) => shown(Array.from({ length: ACTS }, (_, index) => (index === act ? values : ['0'])))
   const group = (name: string, inside: string, extra = '') => `<g class="${name}"${extra}>${inside}</g>`
-  const hidden = ' opacity="0"'
+  const hidden = ' visibility="hidden"'
   const [still, up] = ['0 0', '0 -1']
   const steps = (first: string, second: string) => [first, second, first, second, first, second, first, second]
+  const rays = only(2, steps('1', '.2'))
 
   const legs = (xs: readonly number[], walk: readonly string[]) => group(moved([[still], [still], [still], [still], walk]), xs.map(x => block(x, 15, 1, 2)).join(''))
   const right = group(moved([steps(still, up), [still], ['0 -3', '0 -2', '0 -3', still], [still], [still]]), block(13, 11, 4, 2))
@@ -102,7 +106,7 @@ export function thinker(): Picture {
   // Lines of code that rise from the laptop, a cloud of thought, and a lamp for the idea
   const code = [['#c586c0', '0 1 1 1 0 1 1 1'], ['#9cdcfe', '0 0 1 1 0 0 1 1'], ['#ce9178', '0 0 0 1 0 0 0 1']].map(([color, values = ''], line) => block(18 + line * 1.5, 11 - line * 3, 4 - line * 0.7, 0.9, color, only(0, values.split(' ')))).join('')
   const thoughts = [[15, 5, 1.3, '0 1 1 1'], [17.5, 3, 1.8, '0 0 1 1'], [21, 0.7, 2.6, '0 0 0 1']].map(([x, y, size, values]) => block(Number(x), Number(y), Number(size), Number(size), '#d4d4d4', only(1, String(values).split(' ')))).join('')
-  const lamp = group(only(2, ['1']), block(6, 0, 4, 3.4, '#ffd76a') + block(6.8, 3.4, 2.4, 1, '#9aa0aa') + group(only(2, steps('1', '.2')), block(4, 1.2, 1, 0.8, '#ffd76a') + block(11, 1.2, 1, 0.8, '#ffd76a')), hidden)
+  const lamp = group(only(2, ['1']), block(6, 0, 4, 3.4, '#ffd76a') + block(6.8, 3.4, 2.4, 1, '#9aa0aa') + block(4, 1.2, 1, 0.8, '#ffd76a', rays) + block(11, 1.2, 1, 0.8, '#ffd76a', rays), hidden)
   const laptop = block(20, 15, 9, 1, '#9aa0aa') + block(28, 8, 1, 8, '#9aa0aa') + block(27, 9, 1, 6, '#8fd0ff')
   return {
     source: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 0 52 26" width="52" height="26"><style>${tracks.join('')}</style>${laptop}${code}${body}${thoughts}${lamp}</svg>`,

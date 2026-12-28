@@ -1,5 +1,5 @@
 import { escape } from '../draw'
-import { BEATS, onBeat, short } from './beat'
+import { BEATS, SEEN, UNSEEN, onBeat, short } from './beat'
 import { BOARD, FLOORS, LOOP, SWAPS, WRITE } from './motion'
 import { QUOTES } from './quotes'
 
@@ -139,7 +139,7 @@ export function writingMotion(second: number, isHeld = false): string {
   const at = (time: number) => `${short((time / CYCLE) * 100, 3)}%`
   const state = `infinite${isHeld ? ' paused' : ''}`
   const phase = short(onBeat(second - batch.from), 3)
-  const shown = (name: string, seconds: number) => `.${name}{animation:${name} ${short(CYCLE)}s step-end ${state}}@keyframes ${name}{0%{opacity:1}${at(seconds)},100%{opacity:0}}`
+  const shown = (name: string, seconds: number) => `.${name}{animation:${name} ${short(CYCLE)}s step-end ${state}}@keyframes ${name}{0%{${SEEN}}${at(seconds)},100%{${UNSEEN}}}`
   // Most moves are of about a word's length, and take as many beats as one. A longer one has its own count.
   const frame = ([time, x, y]: Point, next: Point | undefined, isJump = false) => {
     const beats = Math.round(((next?.[0] ?? time) - time) * BEATS)
@@ -150,13 +150,13 @@ export function writingMotion(second: number, isHeld = false): string {
   // What hides the words goes along each line with the chalk. While the chalk is on its way to the next it stays, or
   // it would hide the end of the line again.
   const cover = batch.strokes.map(([from, to]) => batch.path.filter(([time]) => time >= from && time <= to).map((point, index, line) => frame(point, line[index + 1], index === line.length - 1)).join('')).join('')
-  const strokes = (during: number) => batch.strokes.map(([from, to]) => `${at(from)}{opacity:${during}}${at(to)}{opacity:${1 - during}}`).join('')
+  const strokes = (during: string, after: string) => batch.strokes.map(([from, to]) => `${at(from)}{${during}}${at(to)}{${after}}`).join('')
   return (
     `${shown('early', lasts(0))}${shown('late', lasts(1))}` +
     `.pen{animation:pen ${short(CYCLE)}s steps(${WORD}) -${phase}s ${state}}@keyframes pen{0%{transform:translate(0,0)}${path}100%{transform:translate(0,0)}}` +
     `.cover{animation:cover ${short(CYCLE)}s steps(${WORD}) -${phase}s ${state}}@keyframes cover{0%{transform:translate(0,0);animation-timing-function:step-end}${cover}100%{transform:translate(0,0)}}` +
-    `.busy{animation:busy ${short(CYCLE)}s step-end -${phase}s ${state}}@keyframes busy{0%{opacity:0}${strokes(1)}100%{opacity:0}}` +
-    `.idle{animation:idle ${short(CYCLE)}s step-end -${phase}s ${state}}@keyframes idle{0%{opacity:1}${strokes(0)}100%{opacity:1}}`
+    `.busy{animation:busy ${short(CYCLE)}s step-end -${phase}s ${state}}@keyframes busy{0%{${UNSEEN}}${strokes(SEEN, UNSEEN)}100%{${UNSEEN}}}` +
+    `.idle{animation:idle ${short(CYCLE)}s step-end -${phase}s ${state}}@keyframes idle{0%{${SEEN}}${strokes(UNSEEN, SEEN)}100%{${SEEN}}}`
   )
 }
 
@@ -166,7 +166,7 @@ export function writingMotion(second: number, isHeld = false): string {
 const [HAND_X, HAND_Y] = [WRITE.hand.x, FLOORS.board + WRITE.hand.y]
 const [WIDTH, HEIGHT] = [BOARD.right - BOARD.left, BOARD.foot - BOARD.top]
 const COVERS =
-  `<g class="hover" opacity="0"><path class="cover" d="M${HAND_X + 4} ${HAND_Y - 10}h400v19h700v${HEIGHT + 60}h-1500v-${HEIGHT + 60}h392z" fill="${SLATE}"/></g>` +
+  `<g class="hover" visibility="hidden"><path class="cover" d="M${HAND_X + 4} ${HAND_Y - 10}h400v19h700v${HEIGHT + 60}h-1500v-${HEIGHT + 60}h392z" fill="${SLATE}"/></g>` +
   `<rect class="wipe" x="${BOARD.left}" y="${FLOORS.board + BOARD.top}" width="${WIDTH}" height="${HEIGHT}" transform="translate(${WIDTH} 0)" fill="${SLATE}"/>`
 export const BOARD_CLIP = `<clipPath id="board"><rect x="${BOARD.left}" y="${FLOORS.board + BOARD.top}" width="${WIDTH}" height="${HEIGHT}"/></clipPath>`
 
@@ -175,7 +175,7 @@ export function quotesAt(second: number): string {
   const written = quotes.map((quote, index) => {
     const age = (second - from - startOf(index) + CYCLE) % CYCLE
     const lines = rowsOf(quote).map(({ text, y, size, isSource }) => `<text class="${isSource ? 's' : 'w'}" x="${LEFT}" y="${short(FLOORS.board + y)}" textLength="${short(chalkWidth(text, size))}" lengthAdjust="spacingAndGlyphs">${escape(text)}</text>`).join('')
-    return `<g class="${index % 2 === 0 ? 'early' : 'late'}" style="animation-delay:-${short(onBeat(age), 3)}s" opacity="${age < lasts(index) ? 1 : 0}">${lines}</g>`
+    return `<g class="${index % 2 === 0 ? 'early' : 'late'}" style="animation-delay:-${short(onBeat(age), 3)}s"${age < lasts(index) ? '' : ' visibility="hidden"'}>${lines}</g>`
   }).join('')
   return `<g clip-path="url(#board)">${written}${COVERS}</g>`
 }

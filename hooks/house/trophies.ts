@@ -97,8 +97,8 @@ const SHELF = { left: 98, pitch: 10.5, each: 8, feet: [-72, -54] }
 
 export function shelf(earned: readonly string[]): string {
   const boards = SHELF.feet.map(foot => `<path d="M96 ${foot}h86v2.500h-86z" fill="#7a5539"/><path d="M96 ${foot + 2.5}h86v1h-86z" fill="#4a3323"/>`).join('')
-  return boards + TROPHIES.map(({ id, name, picture }, index) => {
+  return boards + TROPHIES.map(({ id, picture }, index) => {
     const [x, y] = [SHELF.left + (index % SHELF.each) * SHELF.pitch, (SHELF.feet[Math.floor(index / SHELF.each)] ?? 0) - 10]
-    return `<g><title>${name}</title>${pixels(picture, x, y, 1, earned.includes(id) ? undefined : '#26252c')}</g>`
+    return pixels(picture, x, y, 1, earned.includes(id) ? undefined : '#26252c')
   }).join('')
 }

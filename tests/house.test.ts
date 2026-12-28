@@ -65,7 +65,7 @@ describe('the round', () => {
 
   test('shows one quote at a time, a new one after each swap', () => {
     const shown = (second: number) => {
-      const seen = [...draw(START + second).matchAll(/class="(?:early|late)" style="[^"]*" opacity="1">.*?<text class="s"[^>]*>(.*?)<\/text>/g)].map(match => match[1])
+      const seen = [...draw(START + second).matchAll(/class="(?:early|late)" style="[^"]*">.*?<text class="s"[^>]*>(.*?)<\/text>/g)].map(match => match[1])
       expect(seen).toHaveLength(1)
       return seen[0]
     }
@@ -81,7 +81,7 @@ describe('the round', () => {
     for (const name of ['pad', 'lift', 'pole', 'chalk', 'hover', 'run', 'stand', 'step', 'fault', 'sit', 'keys', 'box', 'arms', 'muse3', 'water']) {
       // It jumps from seen to unseen, with nothing between
       expect(drawing).toMatch(new RegExp(`\\.${name}\\{animation:${name} [\\d.]+s step-end`))
-      const frames = [...(new RegExp(`@keyframes ${name}\\{((?:[\\d.]+%\\{opacity:[01]\\})+)\\}`).exec(drawing)?.[1] ?? '').matchAll(/([\d.]+)%\{opacity:([01])\}/g)].map(match => [Number(match[1]), Number(match[2])] as const)
+      const frames = [...(new RegExp(`@keyframes ${name}\\{((?:[\\d.]+%\\{visibility:\\w+\\})+)\\}`).exec(drawing)?.[1] ?? '').matchAll(/([\d.]+)%\{visibility:(\w+)\}/g)].map(match => [Number(match[1]), match[2]] as const)
       expect(frames[0]?.[0]).toBe(0)
       expect(frames.at(-1)?.[0]).toBe(100)
       frames.slice(1, -1).forEach(([at, value], index) => {
@@ -124,11 +124,11 @@ describe('the writing', () => {
 
 test('its hand writes while the chalk goes along a line, and rests on the way back', () => {
   const scene = draw(START + 3)
-  const frames = (name: string) => [...(new RegExp(`@keyframes ${name}\\{((?:[\\d.]+%\\{opacity:\\d\\})+)\\}`).exec(scene)?.[1] ?? '').matchAll(/([\d.]+)%\{opacity:(\d)\}/g)].map(match => [Number(match[1]), Number(match[2])] as const)
+  const frames = (name: string) => [...(new RegExp(`@keyframes ${name}\\{((?:[\\d.]+%\\{visibility:\\w+\\})+)\\}`).exec(scene)?.[1] ?? '').matchAll(/([\d.]+)%\{visibility:(\w+)\}/g)].map(match => [Number(match[1]), match[2] === 'inherit'] as const)
   const [busy, idle] = [frames('busy'), frames('idle')]
   expect(busy.length).toBeGreaterThan(40)
   // One arm is always seen, and never both
-  expect(idle.map(([at, seen]) => [at, 1 - seen])).toEqual(busy.map(([at, seen]) => [at, seen]))
+  expect(idle.map(([at, isSeen]) => [at, !isSeen])).toEqual(busy.map(([at, isSeen]) => [at, isSeen]))
   busy.slice(1).forEach(([at], index) => expect(at >= (busy[index]?.[0] ?? 0)).toBe(true))
 })
 
@@ -213,6 +213,20 @@ test('every class that moves is in the picture', () => {
   for (const [, name] of drawing.matchAll(/\.([a-z]+(?:-[a-z]+)?\d?)\{(?:transform-[a-z]+:[^;}]+;)*animation:/g)) {
     if (['star', 'comet', 'cloud'].includes(name ?? '')) continue
     expect(drawing).toMatch(new RegExp(`class="(?:[a-z-]+ )?${name}"`))
+  }
+})
+
+// A group whose opacity moves is painted apart and laid over the rest for every frame. Thirty of them once cost three
+// times as much as all else in the house.
+test('no group comes, goes or blinks by its opacity', () => {
+  const at = START * 1000
+  const helpers = [0, 1, 2, 3, 4, 5].map(post => ({ id: String(post), task: 'Task', post, since: at, doneAt: null }))
+  for (const drawing of [draw(START, { helpers }), draw(START + 60, { askedAt: at }), draw(START + 7)]) {
+    const fades = [...drawing.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].filter(([, , frames]) => frames?.includes('opacity')).map(([, name]) => name)
+    expect(fades.length).toBeGreaterThan(5)
+    // A helper fades only as it leaves
+    for (const name of fades) if (name !== 'leave') expect(drawing).not.toMatch(new RegExp(`<g[^>]* class="${name}"|<g class="${name}"`))
+    expect(drawing).not.toMatch(/<g[^>]* opacity=/)
   }
 })
 
@@ -349,9 +363,9 @@ describe('what grows', () => {
       // Room for it over the companion's head
       expect(`Trophy! ${name}`.length).toBeLessThan(41)
     }
-    const golds = (drawing: string) => [...drawing.matchAll(/#26252c/g)].length
-    expect(golds(draw(START))).toBe(16)
-    expect(golds(draw(START, { growth: { ...NO_GROWTH, commits: 30 } }))).toBe(14)
+    const dark = (drawing: string) => [...drawing.matchAll(/#26252c/g)].length
+    expect(dark(draw(START))).toBe(16)
+    expect(dark(draw(START, { growth: { ...NO_GROWTH, commits: 30 } }))).toBe(14)
   })
 
   test('the card names them all, and how far each is', () => {

@@ -1,4 +1,4 @@
-import { BEATS, onBeat, short } from './beat'
+import { BEATS, SEEN, UNSEEN, onBeat, short } from './beat'
 import { PIXEL } from './figure'
 
 // Where the ground of each room is, in the scene's units
@@ -342,8 +342,8 @@ function play(name: string, stops: readonly Stop[], phase: string, ease: string)
 const travel = (marks: readonly Mark[], css: (value: number) => string): Stop[] =>
   [...marks, [LOOP, marks.at(-1)?.[1] ?? 0] as const].map(([second, value], index, all) => {
     const [next = second, target = value] = all[index + 1] ?? []
-    const beats = target === value ? 1 : Math.max(1, Math.round((next - second) * BEATS))
-    return [second, `${css(value)};animation-timing-function:steps(${beats})`]
+    if (target === value) return [second, css(value)]
+    return [second, `${css(value)};animation-timing-function:steps(${Math.max(1, Math.round((next - second) * BEATS))})`]
   })
 
 const held = (marks: readonly Mark[], css: (value: number) => string): Stop[] => {
@@ -368,9 +368,9 @@ const between = (spans: readonly Span[]): Span[] => {
 // Seen during its spans and at no other time, for a track that jumps from stop to stop
 function seen(spans: readonly Span[]): Stop[] {
   const all = joined(spans)
-  const stops = all.flatMap(([from, to]): Stop[] => [[from, 'opacity:1'], [to, 'opacity:0']]).filter(([second]) => second > 0.001 && second < LOOP - 0.001)
+  const stops = all.flatMap(([from, to]): Stop[] => [[from, SEEN], [to, UNSEEN]]).filter(([second]) => second > 0.001 && second < LOOP - 0.001)
   const isSeen = (second: number) => all.some(([from, to]) => from <= second && second < to)
-  return [[0, `opacity:${isSeen(0.001) ? 1 : 0}`], ...stops, [LOOP, `opacity:${isSeen(LOOP - 0.001) ? 1 : 0}`]]
+  return [[0, isSeen(0.001) ? SEEN : UNSEEN], ...stops, [LOOP, isSeen(LOOP - 0.001) ? SEEN : UNSEEN]]
 }
 
 // The dark over a room, gone while it is there
@@ -414,7 +414,7 @@ export function roundAt(second: number, isHeld = false): string {
     ...(['left', 'right', 'look', 'bob', 'jab', 'cross'] as const).map(part => track(part, closed(poses[part]), 'step-end')),
     track('bar', closed(poses.bar), 'steps(12)'),
     track('bag', closed(swings(blows), 'transform:rotate(0)'), 'steps(4)'),
-    track('spark', closed(blows.flatMap(([second]): Stop[] => [[second, 'opacity:1'], [second + 0.1, 'opacity:0']]), 'opacity:0'), 'step-end'),
+    track('spark', closed(blows.flatMap(([second]): Stop[] => [[second, SEEN], [second + 0.1, UNSEEN]]), UNSEEN), 'step-end'),
     ...SHOWN.map(name => track(name, seen(spans[name] ?? []), 'step-end')),
     // Legs that stand, wherever it neither walks nor sits, and arms at its sides, wherever they have nothing to do in front
     track('stand', seen(between([...(spans.step ?? []), ...(spans.sit ?? [])])), 'step-end'),

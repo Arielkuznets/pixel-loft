@@ -36,7 +36,7 @@ export function trophyCard(growth: Growth, palette: Palette): Picture {
     source:
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
       `<rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="6" fill="${page}" stroke="${palette.line}"/>` +
-      write(`Trophies ${have.size} of ${TROPHIES.length}`, LEFT, 29, 14, palette.accent, ' font-weight="700"') + write(days, LEFT + 180, 29, 11, palette.muted) + `<path d="M${LEFT} 40h${width - LEFT * 2}" stroke="${palette.line}" stroke-opacity=".6"/>${cells}</svg>`,
+      write(`Trophies ${have.size} of ${TROPHIES.length}`, LEFT, 29, 14, palette.accent, ' font-weight="700"') + write(days, LEFT + 180, 29, 11, palette.muted) + `<path d="M${LEFT} 40h${width - LEFT * 2}" fill="none" stroke="${palette.line}" stroke-opacity=".6"/>${cells}</svg>`,
     width,
     height,
   }

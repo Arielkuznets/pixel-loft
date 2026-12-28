@@ -1,6 +1,6 @@
 import type { Helper } from '../../types'
 import { clip, escape } from '../draw'
-import { onBeat, short } from './beat'
+import { SEEN, UNSEEN, onBeat, short } from './beat'
 import { helper } from './figure'
 import { FLOORS, type Room } from './motion'
 
@@ -38,7 +38,7 @@ function one({ task, post, since, doneAt }: Helper, now: number) {
   const isDone = doneAt !== null
   const body = isDone
     ? `${helper(color, standing => standing)}<g fill="#000">${EYES}</g>${tag('Done!', color)}`
-    : `${helper(color, (standing, stepping) => `<g class="stops"${delay}>${standing}</g><g class="goes"${delay} opacity="0">${stepping}</g>`)}<g class="faces"${delay} fill="#000">${EYES}</g><g class="cargo"${delay}>${PARCEL}</g>${tag(task, color)}`
+    : `${helper(color, (standing, stepping) => `<g class="stops"${delay}>${standing}</g><g class="goes"${delay} visibility="hidden">${stepping}</g>`)}<g class="faces"${delay} fill="#000">${EYES}</g><g class="cargo"${delay}>${PARCEL}</g>${tag(task, color)}`
   const [stage, gone] = isDone ? ['leave', (now - doneAt) / 1000] : ['arrive', age]
   return `<g transform="translate(54 ${FLOORS[roomOf(post)]})"><g class="patrol${isDone ? ' halt' : ''}"${delay}><g class="${stage}" style="animation-delay:-${short(Math.min(60, Math.max(0, gone)), 2)}s">${body}</g></g></g>`
 }
@@ -59,8 +59,8 @@ export function freePost(helpers: readonly Helper[]): number {
 export const CREW_MOTION =
   // Across with the parcel for seven seconds, three there, seven back, three here
   `.patrol{animation:patrol ${LAP}s steps(70) infinite}@keyframes patrol{0%{transform:translateX(0)}35%,50%{transform:translateX(104px)}85%,100%{transform:translateX(0)}}.halt{animation-play-state:paused}` +
-  `.goes{animation:goes ${LAP}s step-end infinite}@keyframes goes{0%{opacity:1}35%{opacity:0}50%{opacity:1}85%{opacity:0}}.stops{animation:stops ${LAP}s step-end infinite}@keyframes stops{0%{opacity:0}35%{opacity:1}50%{opacity:0}85%{opacity:1}}` +
+  `.goes{animation:goes ${LAP}s step-end infinite}@keyframes goes{0%{${SEEN}}35%{${UNSEEN}}50%{${SEEN}}85%{${UNSEEN}}}.stops{animation:stops ${LAP}s step-end infinite}@keyframes stops{0%{${UNSEEN}}35%{${SEEN}}50%{${UNSEEN}}85%{${SEEN}}}` +
   `.faces{animation:faces ${LAP}s step-end infinite}@keyframes faces{0%{transform:translateX(2px)}35%{transform:translate(1px,2px)}50%{transform:translateX(-2px)}85%{transform:translate(0,2px)}}` +
-  `.cargo{animation:cargo ${LAP}s step-end infinite}@keyframes cargo{0%{opacity:1}42%{opacity:0}92%{opacity:1}}` +
+  `.cargo{animation:cargo ${LAP}s step-end infinite}@keyframes cargo{0%{${SEEN}}42%{${UNSEEN}}92%{${SEEN}}}` +
   '.arrive{animation:arrive .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes arrive{0%{transform:scale(0)}100%{transform:scale(1)}}' +
   `.leave{animation:leave ${FAREWELL}s linear both}@keyframes leave{0%,8%,16%{transform:translateY(0)}4%{transform:translateY(-9px)}12%{transform:translateY(-6px)}88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)}}`

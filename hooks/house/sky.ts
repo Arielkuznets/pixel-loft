@@ -34,8 +34,9 @@ export function skyAt(date: Date) {
   return { isDay, share, isLow: isDay && (share < 0.1 || share > 0.88) }
 }
 
+// One shape, so that where its parts lie over each other it is no darker
 const cloud = (x: number, y: number, delay: number) =>
-  `<g class="cloud" style="animation-delay:-${delay}s" fill="#c9ced6" opacity=".55">${box(x, y + 6, 40, 7, '#c9ced6')}${box(x + 7, y, 18, 7, '#c9ced6')}${box(x + 18, y + 3, 14, 4, '#c9ced6')}</g>`
+  `<path class="cloud" style="animation-delay:-${delay}s" d="M${x} ${y + 6}h40v7h-40zM${x + 7} ${y}h18v7h-18zM${x + 18} ${y + 3}h14v4h-14z" fill="#c9ced6" opacity=".55"/>`
 
 export function sky(date: Date): string {
   const { isDay, share, isLow } = skyAt(date)
@@ -59,7 +60,7 @@ export function sky(date: Date): string {
   }
   const stars = still.join('') + twinkling.map((path, turn) => `<path class="star" style="animation-delay:-${turn * 2}s" d="${path}" fill="#fff"/>`).join('')
   return (
-    `${stars}<path class="comet" d="M190 128l16-9.600" stroke="#fff" stroke-width="2" opacity="0"/>` +
+    `${stars}<path class="comet" d="M190 128l16-9.600" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>` +
     // A crescent: the moon, less the squares the night covers
     `<path d="M${x - 6} ${y - 14}h12v4h4v4h-6v4h-4v8h4v4h6v4h-4v4h-12v-4h-4v-4h-4v-16h4v-4h4z" fill="#f1e6c4"/>`
   )
@@ -69,11 +70,11 @@ export function clock(date: Date, x: number, y: number): { face: string; motion:
   const minute = (date.getMinutes() + date.getSeconds() / 60) * 6
   const hour = ((date.getHours() % 12) + date.getMinutes() / 60) * 30
   const hand = (name: string, angle: number, length: number, width: number, color: string) =>
-    `<g transform="translate(${x} ${y})"><path class="${name}" transform="rotate(${angle.toFixed(1)})" d="M0 3V-${length}" stroke="${color}" stroke-width="${width}"/></g>`
+    `<g transform="translate(${x} ${y})"><path class="${name}" transform="rotate(${angle.toFixed(1)})" d="M0 3V-${length}" fill="none" stroke="${color}" stroke-width="${width}"/></g>`
   // A step a minute
   const turn = (name: string, angle: number, seconds: number, steps = seconds / 60) =>
     `.${name}{animation:${name} ${seconds}s steps(${steps}) infinite}@keyframes ${name}{from{transform:rotate(${angle.toFixed(2)}deg)}to{transform:rotate(${(angle + 360).toFixed(2)}deg)}}`
-  const ticks = [0, 90, 180, 270].map(angle => `<path transform="translate(${x} ${y}) rotate(${angle})" d="M0-14.500v-3" stroke="#a9a9ad" stroke-width="2"/>`).join('')
+  const ticks = [0, 90, 180, 270].map(angle => `<path transform="translate(${x} ${y}) rotate(${angle})" d="M0-14.500v-3" fill="none" stroke="#a9a9ad" stroke-width="2"/>`).join('')
   return {
     face: `<circle cx="${x}" cy="${y}" r="21" fill="#1a1a1c" stroke="#5c4a42" stroke-width="3"/>${ticks}${hand('hour', hour, 9.5, 3, '#ededed')}${hand('minute', minute, 14, 2, '#ededed')}<circle cx="${x}" cy="${y}" r="2" fill="#d97757"/>`,
     motion: turn('hour', hour, 43_200) + turn('minute', minute, 3600),

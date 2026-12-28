@@ -75,14 +75,14 @@ export const WALLS = {
   games:
     shell({ height: LOW, wall: '#2e2850', sides: '#1c1833', ceiling: '#141125', floor: '#3b3063', seam: '#55468a', boards: 12, rows: 4, light: '#b28dff', glow: 0.09 }) +
     // Strips of colored light where the walls meet, and squares on the wall
-    '<path d="M28-90H180" stroke="#c792ea" stroke-width="2" opacity=".85"/><path d="M28-90V-17" stroke="#6cb2eb" stroke-width="1.500" opacity=".7"/><path d="M180-90V-17" stroke="#f0616d" stroke-width="1.500" opacity=".7"/>' +
+    '<path d="M28-90H180" fill="none" stroke="#c792ea" stroke-width="2" stroke-opacity=".85"/><path d="M28-90V-17" fill="none" stroke="#6cb2eb" stroke-width="1.500" stroke-opacity=".7"/><path d="M180-90V-17" fill="none" stroke="#f0616d" stroke-width="1.500" stroke-opacity=".7"/>' +
     [[104, -66], [118, -58], [132, -70], [146, -60], [111, -46], [139, -44]].map(([x = 0, y = 0], index) => box(x, y, 9, 9, ['#3b3166', '#2f4a78', '#5a2f4f'][index % 3] ?? '')).join('') +
     '<ellipse cx="124" cy="-6" rx="46" ry="6" fill="#3f6da6" opacity=".45"/>' + shadow(20, 56) + shadow(164, 32, -1),
   board:
     shell({ height: TALL, wall: '#3a342e', sides: '#26211d', ceiling: '#1b1815', floor: '#5a4230', seam: '#74573f', boards: 11, rows: 1, light: '#fff1d0', glow: 0.07 }) +
-    box(28, -38, 152, 1.5, '#74573f') + '<path d="M22-42V-3M186-42V-3" stroke="#6b4a33" stroke-width="4"/><path d="M15-2h14M179-2h14" stroke="#4a3323" stroke-width="3.500" stroke-linecap="round"/>' + shadow(18, 172, -3),
+    box(28, -38, 152, 1.5, '#74573f') + '<path d="M22-42V-3M186-42V-3" fill="none" stroke="#6b4a33" stroke-width="4"/><path d="M15-2h14M179-2h14" fill="none" stroke="#4a3323" stroke-width="3.500" stroke-linecap="round"/>' + shadow(18, 172, -3),
   roof:
     // The top of the house runs back to a rail
-    shape([[LEFT, 0], [RIGHT, 0], [RIGHT - 10, -13], [LEFT + 10, -13]], '#2a2522') + [1, 2, 3, 4, 5, 6, 7].map(line => `<path d="M${LEFT + line * 24} 0L${(LEFT + 10 + line * 21.5).toFixed(1)}-13" stroke="#3b3430"/>`).join('') +
-    `<path d="M18-28H190M18-21H190" stroke="#5c4a42" stroke-width="1.500"/>${[18, 47, 75, 104, 133, 161, 190].map(x => box(x - 1, -29, 2, 16, '#5c4a42')).join('')}` + shadow(66, 30, -3) + shadow(164, 24, -2),
+    shape([[LEFT, 0], [RIGHT, 0], [RIGHT - 10, -13], [LEFT + 10, -13]], '#2a2522') + [1, 2, 3, 4, 5, 6, 7].map(line => `<path d="M${LEFT + line * 24} 0L${(LEFT + 10 + line * 21.5).toFixed(1)}-13" fill="none" stroke="#3b3430"/>`).join('') +
+    `<path d="M18-28H190M18-21H190" fill="none" stroke="#5c4a42" stroke-width="1.500"/>${[18, 47, 75, 104, 133, 161, 190].map(x => box(x - 1, -29, 2, 16, '#5c4a42')).join('')}` + shadow(66, 30, -3) + shadow(164, 24, -2),
 }

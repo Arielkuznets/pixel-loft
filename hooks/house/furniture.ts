@@ -44,10 +44,10 @@ const LAMPS = [0, 1, 2]
 const NODES = [[100, -70, '10.0.0.1'], [128, -84, ''], [128, -58, ''], [158, -76, '10.0.1.0/24'], [182, -62, ''], [166, -46, '10.0.2.0/24']] as const
 const WIRES = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5]] as const
 const SERVERS =
-  '<path d="M8-98h192M8-95h192" stroke="#3a3a3d" stroke-width="1.500"/><path d="M20-95v19M27-95v19M56-95v19" stroke="#3f6da6" stroke-width="1.500"/><path d="M34-95v19M63-95v19" stroke="#d97757" stroke-width="1.500"/>' +
+  '<path d="M8-98h192M8-95h192" fill="none" stroke="#3a3a3d" stroke-width="1.500"/><path d="M20-95v19M27-95v19M56-95v19" fill="none" stroke="#3f6da6" stroke-width="1.500"/><path d="M34-95v19M63-95v19" fill="none" stroke="#d97757" stroke-width="1.500"/>' +
   rack(12, ROWS) + rack(46, ROWS) + LAMPS +
-  box(48, -23, 26, 9, '#ff5a4a', ' class="fault" opacity=".9"') + box(63, -20, 3, 3, '#fff', ' class="fault"') + box(68, -20, 3, 3, '#fff', ' class="fault"') +
-  `<g class="well" opacity="0">${box(48, -23, 26, 9, '#7fc98a')}<path d="M57-19l3 3 6-6" stroke="#0f1113" stroke-width="2" fill="none"/></g>` +
+  box(48, -23, 26, 9, '#ff5a4a', ' class="fault"') + box(63, -20, 3, 3, '#fff', ' class="fault"') + box(68, -20, 3, 3, '#fff', ' class="fault"') +
+  `<g class="well" visibility="hidden">${box(48, -23, 26, 9, '#7fc98a')}<path d="M57-19l3 3 6-6" stroke="#0f1113" stroke-width="2" fill="none"/></g>` +
   `<path d="${WIRES.map(([from, to]) => `M${NODES[from][0]} ${NODES[from][1]}L${NODES[to][0]} ${NODES[to][1]}`).join('')}" stroke="#3d6f8f" fill="none"/>` +
   NODES.map(([x, y, name], index) => box(x - 3, y - 3, 6, 6, index === 0 ? ORANGE : '#6cb2eb') + (name ? `<text class="t" x="${x}" y="${y + (index === 3 ? -7 : 12)}" text-anchor="middle">${name}</text>` : '')).join('') +
   WIRES.map(([from, to], index) => box(NODES[from][0] - 1, NODES[from][1] - 1, 2.5, 2.5, '#fff', ` class="packet" style="--x:${NODES[to][0] - NODES[from][0]}px;--y:${NODES[to][1] - NODES[from][1]}px;animation-delay:-${(index * 0.6).toFixed(1)}s"`)).join('') +
@@ -56,12 +56,12 @@ const SERVERS =
 const BELT = Array.from({ length: 7 }, (_, index) => `M${14 + index * 10}-4h5v1.500h-5z`).join('')
 const GYM =
   // The treadmill's belt stands still until it is run on
-  box(14, -4, 68, 4, '#2d3340') + `<path d="${BELT}" fill="#5b6576"/><g class="tread" opacity="0">${box(14, -4, 66, 2, '#2d3340')}<g clip-path="url(#belt)"><path class="belt" d="${BELT}M94-4h5v1.500h-5z" fill="#5b6576"/></g></g>` +
+  box(14, -4, 68, 4, '#2d3340') + `<path d="${BELT}" fill="#5b6576"/><g class="tread" visibility="hidden">${box(14, -4, 66, 2, '#2d3340')}<g clip-path="url(#belt)"><path class="belt" d="${BELT}M94-4h5v1.500h-5z" fill="#5b6576"/></g></g>` +
   box(80, -44, 3, 44, '#4a5568') + box(74, -48, 12, 7, '#2d3340') + box(76, -46, 8, 3, '#7fc98a', later('led', 1)) + box(68, -34, 13, 2, '#4a5568') +
   `<g class="down">${box(64, -10, 88, 3, '#b9bcc4')}${box(60, -18, 6, 18, '#4a5568')}${box(67, -16, 4, 14, '#6b7688')}${box(150, -18, 6, 18, '#4a5568')}${box(145, -16, 4, 14, '#6b7688')}</g>` +
   // The bag on its chain, and the flash of a blow where it lands
   `<g class="bag" style="transform-origin:189px -103px">${box(188, -103, 2, 32, '#8a8f99')}${box(185, -72, 8, 3, '#5b6576')}${box(180, -69, 18, 54, '#8a3b47')}${box(180, -69, 4, 54, '#a34a57')}${box(180, -60, 18, 3, '#e2c08d')}${box(180, -26, 18, 3, '#e2c08d')}</g>` +
-  '<path class="spark" d="M178-36l3 5 6-2-3 5 5 4-6 1 0 6-5-4-5 4 1-6-6-1 5-4-3-5 5 2z" transform="translate(5 9)" fill="#fff3c4" opacity="0"/>'
+  '<path class="spark" d="M178-36l3 5 6-2-3 5 5 4-6 1 0 6-5-4-5 4 1-6-6-1 5-4-3-5 5 2z" transform="translate(5 9)" fill="#fff3c4" visibility="hidden"/>'
 
 const GAMES =
   box(12, -80, 72, 46, '#2a2a2d') + box(15, -77, 66, 40, '#101a33') +
@@ -79,7 +79,7 @@ const BLACKBOARD =
 const ROOF =
   box(20, -58, 3, 58, '#5b5f66') + [-50, -38, -26].map(y => box(14, y, 15, 2, '#5b5f66')).join('') + box(19, -63, 5, 5, '#ff5a4a', later('led', 0)) +
   // The telescope, on its three legs
-  '<path d="M80-26l-12 26M80-26l12 26M80-26v26" stroke="#7a5539" stroke-width="3"/>' + `<g class="pan" style="transform-origin:80px -28px"><g transform="rotate(35 80 -28)">${box(38, -35, 48, 12, STEEL)}${box(32, -37, 9, 16, '#d4d4d4')}${box(84, -32, 10, 6, '#5b5f66')}</g></g>`
+  '<path d="M80-26l-12 26M80-26l12 26M80-26v26" fill="none" stroke="#7a5539" stroke-width="3"/>' + `<g class="pan" style="transform-origin:80px -28px"><g transform="rotate(35 80 -28)">${box(38, -35, 48, 12, STEEL)}${box(32, -37, 9, 16, '#d4d4d4')}${box(84, -32, 10, 6, '#5b5f66')}</g></g>`
 
 export const CLOCK = { x: LIFT, y: FLOORS.roof - 90 }
 
@@ -103,7 +103,7 @@ export function furnish({ line, soft, surfaces }: Palette, { quotes, trophies, p
     // The lift's shaft, deeper than it is lit
     shaft:
       box(left, top, 64, FLOORS.study - top, '#0b0a0a', ' opacity=".7"') + box(left + 9, top, 46, FLOORS.study - top, '#141212', ' opacity=".8"') + `<path d="${landings}" stroke="${line}" stroke-opacity=".6" fill="none"/>` +
-      `<path d="M${left} ${top}V${FLOORS.study}M${right} ${top}V${FLOORS.study}" stroke="${line}" stroke-opacity=".7"/><path d="M${LIFT} ${top - 60}V${FLOORS.study}" stroke="${line}" stroke-width="1.500" stroke-dasharray="3 4"/>` +
+      `<path d="M${left} ${top}V${FLOORS.study}M${right} ${top}V${FLOORS.study}" fill="none" stroke="${line}" stroke-opacity=".7"/><path d="M${LIFT} ${top - 60}V${FLOORS.study}" fill="none" stroke="${line}" stroke-width="1.500" stroke-dasharray="3 4"/>` +
       `<path d="M203 ${top}V${top - 60}H267V${top}" fill="none" stroke="${line}" stroke-width="3"/>${box(LIFT - 4, top - 72, 8, 12, line)}`,
     lift: box(left, 0, 64, 3, soft) + `<path d="M${left} 0l9-7h46l9 7z" fill="${soft}" opacity=".35"/>`,
   }
