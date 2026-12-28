@@ -4,9 +4,12 @@
 
 A pixel house for the margin of your chat in the Claude desktop app. A small companion lives in it while you work: it writes code, fixes a server, boxes, plays, waters its plant, and writes quotes on a blackboard. When it is in your way, one press puts the whole house out of sight.
 
-![The companion boxes, calls for an answer and gets a trophy, and a click on the sign hides the house and brings it back](docs/demo.gif)
+<p>
+  <img src="docs/demo.gif" alt="The companion boxes, calls for an answer and gets a trophy, and a click on the sign hides the house and brings it back" width="74%">
+  <img src="docs/in-the-app.png" alt="The house in the margin of the app, with the companion at its game and the sign under it" width="24%">
+</p>
 
-*A preview, drawn by the mod's own code.*
+*On the left, a preview drawn by the mod's own code. On the right, the house in the app itself, on Windows 11.*
 
 ## Install
 
