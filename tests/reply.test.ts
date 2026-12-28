@@ -14,9 +14,9 @@ test('a reply comes apart into its words and its code', () => {
 
 test('a file name comes from the fence or from the first line', () => {
   const file = (reply: string) => splitReply(reply)?.flatMap(part => (part.kind === 'code' ? [part.file] : []))
-  expect(file('```cpp title="src/range.cpp"\nx\n```')).toEqual(['src/range.cpp'])
+  expect(file('```cpp title="src/parser.cpp"\nx\n```')).toEqual(['src/parser.cpp'])
   expect(file('```python:app/main.py\nx\n```')).toEqual(['app/main.py'])
-  expect(file('```cpp\n// engine/src/range.cpp\nx\n```')).toEqual(['engine/src/range.cpp'])
+  expect(file('```cpp\n// core/src/parser.cpp\nx\n```')).toEqual(['core/src/parser.cpp'])
   expect(file('```python\n# main.py\nx\n```')).toEqual(['main.py'])
   expect(file('```cpp\n// the mask: ones, then zeros.\nx\n```')).toEqual([null])
 })

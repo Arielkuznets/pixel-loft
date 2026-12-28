@@ -272,13 +272,20 @@ export const register: Register = on => {
 
   on('turn.start', ($, e, next) => {
     // A turn that was stopped may have left its question open
-    if (e.agentId === undefined) aside($, answered($).then(() => follow($)).then(() => muster($)))
+    if (e.agentId === undefined) {
+      aside($, answered($).then(() => follow($)).then(() => muster($)))
+      // The app may have put the line over the message box aside, for a question of its own, and not asked for it since
+      $.ui.invalidate('ui.render')
+    }
 
     return next(e)
   })
 
   on('turn.complete', ($, e, next) => {
-    if (e.agentId === undefined) aside($, Promise.all([answered($), muster($), refreshRepo($)]))
+    if (e.agentId === undefined) {
+      aside($, Promise.all([answered($), muster($), refreshRepo($)]))
+      $.ui.invalidate('ui.render')
+    }
 
     return next(e)
   })
@@ -529,30 +536,6 @@ export const register: Register = on => {
             {duration(seconds)}
           </Text>
         )}
-      </Box>
-    )
-  })
-
-  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
-    const theirs = await next(e)
-    const [first] = e.props.calls
-    if (!theirs || e.surface !== 'desktop' || e.props.isExpanded || !first || !(await read($, isOn))) return theirs
-    const mark = toolMark(first.tool, PALETTE)
-    const isRunning = e.props.calls.some(call => call.isRunning)
-    const hasFailed = e.props.calls.some(call => call.isErrored || call.isInterrupted)
-    const { Box, Svg } = $.ui.resolve(e)
-
-    return (
-      <Box flexDirection="row" alignItems="center" columnGap={1}>
-        <Svg
-          source={isRunning ? spinner(mark.color) : hasFailed ? icon('cross', PALETTE.red) : icon(mark.icon, mark.color)}
-          alt={isRunning ? 'Running' : hasFailed ? 'Failed' : 'Done'}
-          width={14}
-          height={14}
-        />
-        <Box flexGrow={1} flexShrink={1}>
-          {theirs}
-        </Box>
       </Box>
     )
   })

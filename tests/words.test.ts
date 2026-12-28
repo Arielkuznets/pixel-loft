@@ -44,10 +44,10 @@ test('what stands on the page stands out from it', () => {
 
 describe('readGit', () => {
   test('reads a branch, what it has to push, and its files', () => {
-    const status = '## feature/box...origin/feature/box [ahead 2, behind 1]\n M src/a.cpp\n?? b.ts\nD  old.py\n M "שם עם רווח.md"\n'
+    const status = '## feature/search...origin/feature/search [ahead 2, behind 1]\n M src/a.cpp\n?? b.ts\nD  old.py\n M "שם עם רווח.md"\n'
     const numbers = '12\t3\tsrc/a.cpp\n0\t40\told.py\n-\t-\tpicture.png\n5\t0\tשם עם רווח.md\n'
     expect(readGit(status, numbers)).toEqual({
-      branch: 'feature/box',
+      branch: 'feature/search',
       ahead: 2,
       total: 4,
       files: [

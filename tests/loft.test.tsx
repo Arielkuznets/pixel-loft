@@ -23,7 +23,7 @@ function engine(on: On, { stored = {}, refusesStyle = false, hasGit = true, answ
   on('command.register', () => ({ value: { command: 'loft' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000, tokens: 84_000, percent: 42 }, rateLimits: [{ kind: 'five_hour', percentUsed: 31 }] } }))
-  on('process.run', (_, e) => ({ value: { exitCode: hasGit ? 0 : 128, stdout: !hasGit ? '' : e.argv.includes('status') ? '## feature/box...origin/feature/box [ahead 2]\n M src/a.cpp\n?? b.ts\n' : '12\t3\tsrc/a.cpp\n', stderr: '' } }) as never)
+  on('process.run', (_, e) => ({ value: { exitCode: hasGit ? 0 : 128, stdout: !hasGit ? '' : e.argv.includes('status') ? '## feature/search...origin/feature/search [ahead 2]\n M src/a.cpp\n?? b.ts\n' : '12\t3\tsrc/a.cpp\n', stderr: '' } }) as never)
   on('tool.call', (_, e) => ({ result: {}, text: 'command' in e ? (answers[String(e.command)] ?? '1 failed, 20 passed in 0.31s') : 'ok' }) as never)
   on('theme.set', (_, e) => {
     if (refusesStyle && e.style !== undefined) return { deny: 'no style here' } as never
@@ -104,10 +104,10 @@ test('code in a reply gets a tab and numbered lines, and the words stay words', 
   engine(on)
   await $.session.start(START)
   const reply = { plugin: 'pixel-loft', surface: 'desktop', component: 'AssistantMessage', requestId: 'm' } as const
-  const ui = await $.ui.mount({ ...reply, props: { text: 'Here:\n\n```cpp\n// src/range.cpp\nint a;\n```\n\nDone', isFirstOfReply: true } })
+  const ui = await $.ui.mount({ ...reply, props: { text: 'Here:\n\n```cpp\n// src/parser.cpp\nint a;\n```\n\nDone', isFirstOfReply: true } })
   const code = await ui.find({ type: 'Code' })
-  expect(code?.props).toMatchObject({ source: '// src/range.cpp\nint a;', language: 'cpp', startLine: 1 })
-  expect(await ui.find({ type: 'Text', text: 'src/range.cpp' })).toBeDefined()
+  expect(code?.props).toMatchObject({ source: '// src/parser.cpp\nint a;', language: 'cpp', startLine: 1 })
+  expect(await ui.find({ type: 'Text', text: 'src/parser.cpp' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: '2 lines' })).toBeDefined()
   expect((await ui.find({ type: 'Markdown' }))?.props.text).toBe('Here:')
   await ui.unmount()
@@ -419,4 +419,31 @@ test('a tool row says how it went', async ($, on) => {
     await ui.unmount()
   }
   expect(alts).toEqual(['Done', 'Running', 'Failed'])
+})
+
+test('a group of tool calls stays as the app draws it', async ($, on) => {
+  engine(on)
+  await $.session.start(START)
+  const call = { tool_use_id: 't', tool: 'Bash', input: {}, isRunning: false, isErrored: false, isInterrupted: false }
+  const ui = await $.ui.mount({ plugin: 'pixel-loft', surface: 'desktop', component: 'ToolGroup', requestId: 'g', props: { calls: [call], isExpanded: false } } as never)
+  // The app draws the group's own line, and puts what a mod adds on another under it
+  expect(await ui.find({ type: 'Svg' } as never)).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: 'engine-row' } as never)).toBeDefined()
+  await ui.unmount()
+})
+
+test('the app is asked to draw anew around every turn, but not around the turns of agents', async ($, on) => {
+  engine(on)
+  let count = 0
+  on('ui.invalidate', (_, e, next) => {
+    count += 1
+    return next(e)
+  })
+  await $.session.start(START)
+  const before = count
+  await $.turn.start({ turnId: 't', text: 'x' } as never)
+  await $.turn.complete({ turnId: 't', answer: 'x' } as never)
+  expect(count - before).toBe(2)
+  await $.turn.start({ turnId: 'u', text: 'x', agentId: 'a' } as never)
+  expect(count - before).toBe(2)
 })
