@@ -22,6 +22,13 @@ Or from a terminal:
 claude plugin install pixel-loft --marketplace Arielkuznets/pixel-loft
 ```
 
+To bring it up to date later, or to remove it:
+
+```
+claude plugin update pixel-loft@pixel-loft
+claude plugin uninstall pixel-loft@pixel-loft
+```
+
 While this repository is private, only people invited to it can install it, and their computer has to be signed in to GitHub (`gh auth login`, then `gh auth setup-git`).
 
 ## Use
