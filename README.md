@@ -4,7 +4,7 @@
 
 A pixel house for the margin of your chat in the Claude desktop app. A small companion lives in it while you work: it writes code, fixes a server, boxes, plays, waters its plant, and writes quotes on a blackboard. When it is in your way, one press puts the whole house out of sight.
 
-![The companion boxes, calls for an answer, gets a trophy, and the house is hidden and brought back](docs/demo.gif)
+![The companion boxes, calls for an answer and gets a trophy, and a click on the sign hides the house and brings it back](docs/demo.gif)
 
 *A preview, drawn by the mod's own code.*
 
@@ -31,13 +31,13 @@ claude plugin uninstall pixel-loft@pixel-loft
 
 ## Use
 
-There is nothing to set up. A button in the line over the message box hides the house and brings it back, and these do the rest:
+There is nothing to set up. A sign under the house shows how much of your plan is used, how the last test run went and what waits in Git. A click on the sign hides the house, and another brings it back. These do the rest:
 
 | Command | What it does |
 | --- | --- |
-| `/loft` | Hide the house, or bring it back. The button does the same. |
+| `/loft` | Hide the house, or bring it back. A click on the sign does the same. |
 | `/loft hi` | Say hi. So does a click on the house. |
-| `/loft trophies` | Open the card of trophies, or close it |
+| `/loft trophies` | Show the card of trophies |
 | `/loft left`, `/loft right` | Move the house to the other side of the window |
 | `/loft off`, `/loft on` | Take the whole look off, or put it back |
 
@@ -45,7 +45,7 @@ There is nothing to set up. A button in the line over the message box hides the 
 
 1. Ask for something that needs your choice, such as *"Ask me which of two names I like better"*. The companion stops where it is and waves until you answer.
 2. Ask for helpers: *"Use three agents at once to read the README, the tests and the code"*. Each moves in with a tag of its task, and three at once earn a trophy.
-3. Ask for a test run and a commit: *"Run the tests, and commit if they pass"*. The line over the message box shows how the run went, and both count on the shelf in the gym.
+3. Ask for a test run and a commit: *"Run the tests, and commit if they pass"*. The sign under the house shows how the run went, and both count on the shelf in the gym.
 
 ### When something is off
 
@@ -83,7 +83,7 @@ A round of the house takes a little under three minutes, and a quote comes back 
 
 ![The card of trophies](docs/trophies.png)
 
-The chat gets a matching look too: a line with your usage limits, the last test run and what waits to be committed or pushed, the time over each of your messages, and a tab with the file name over code.
+The chat gets a matching look too: the time over each of your messages, and a tab with the file name over code.
 
 ## What it costs your computer
 
@@ -96,7 +96,7 @@ It costs next to nothing:
 
 ## Privacy
 
-Nothing leaves your computer. The mod keeps its counts (days, commits, test runs, clicks) in one small file with Claude Code's own settings, and reads `git status` and `git diff --numstat` in the folder you work in. It stores none of your messages or code.
+Nothing leaves your computer. The mod keeps its counts (days, commits, test runs, clicks) in one small file with Claude Code's own settings, and reads `git status` in the folder you work in. It stores none of your messages or code.
 
 ## How it works
 
@@ -109,7 +109,7 @@ The whole window behind the chat is one SVG, and it is a function of the clock: 
 | `hooks/growth.ts` | The counts behind the plant and the trophies |
 | `hooks/house/` | The drawing: rooms, furniture, the companion, its round, the writing |
 | `hooks/reply.ts`, `words.ts`, `draw.ts`, `card.ts` | The look of the chat itself |
-| `tests/` | 89 tests, from the length of a quote to a whole session |
+| `tests/` | 91 tests, from the length of a quote to a whole session |
 
 To work on it:
 
