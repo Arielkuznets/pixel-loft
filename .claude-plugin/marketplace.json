@@ -1,0 +1,12 @@
+{
+  "name": "pixel-loft",
+  "description": "Pixel Loft, a pixel house in the margin of your chat",
+  "owner": { "name": "Ariel Kuznets" },
+  "plugins": [
+    {
+      "name": "pixel-loft",
+      "source": "./",
+      "description": "A pixel house in the margin of your chat, with a companion that lives in it while you work"
+    }
+  ]
+}
