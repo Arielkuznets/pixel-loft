@@ -1,0 +1,111 @@
+<img src=".claude-plugin/icon.png" alt="The companion at the window of its house" width="112" align="right">
+
+# Pixel Loft
+
+A pixel house for the margin of your chat in the Claude desktop app. A small companion lives in it while you work: it writes code, fixes a server, boxes, plays, waters its plant, and writes quotes on a blackboard. When it is in your way, one press puts the whole house out of sight.
+
+![The companion boxes, calls for an answer, gets a trophy, and the house is hidden and brought back](docs/demo.gif)
+
+*A preview, drawn by the mod's own code.*
+
+## Install
+
+In the desktop app, on the Code tab:
+
+1. Press **+** next to the message box, then **Plugins**, then **Add marketplace**, and enter `Arielkuznets/pixel-loft`.
+2. Press **Add plugin**.
+3. Open a new session, and the house slides in.
+
+Or from a terminal:
+
+```
+claude plugin install pixel-loft --marketplace Arielkuznets/pixel-loft
+```
+
+While this repository is private, only people invited to it can install it, and their computer has to be signed in to GitHub (`gh auth login`, then `gh auth setup-git`).
+
+## Use
+
+There is nothing to set up. A button in the line over the message box hides the house and brings it back, and these do the rest:
+
+| Command | What it does |
+| --- | --- |
+| `/loft` | Hide the house, or bring it back. The button does the same. |
+| `/loft hi` | Say hi. So does a click on the house. |
+| `/loft trophies` | Open the card of trophies, or close it |
+| `/loft left`, `/loft right` | Move the house to the other side of the window |
+| `/loft off`, `/loft on` | Take the whole look off, or put it back |
+
+The house shows where there is room for it beside the chat. In a narrow window, or with a side panel open, it steps aside by itself.
+
+## The house
+
+![All six rooms at once](docs/rooms.gif)
+
+| Floor | What goes on there |
+| --- | --- |
+| Roof | A telescope, a plant to water, and the sky and clock of your own hour |
+| Board | One of 209 quotes, written out by hand, line by line |
+| Games | A console, an arcade machine and a high score |
+| Servers | A red server that needs fixing, and packets on the wall |
+| Gym | A treadmill, a barbell, a punching bag, and your trophies |
+| Study | Code that gets written, thought about, deleted and written again |
+
+A round of the house takes a little under three minutes, and a quote comes back after more than four hours.
+
+## It knows what you are doing
+
+- **A question for you?** While a question, a plan or a permission waits for your answer, the companion stops where it is and waves.
+- **Agents at work?** Each one moves in as a small helper that carries parcels across its floor, under a tag with its task. It says "Done!" on its way out.
+- **A day of work** makes the plant on the roof grow. Its pot counts the days.
+
+![The plant after 1, 2, 4, 7, 14, 30, 60 and 100 days](docs/plant.png)
+
+- **Trophies** fill the shelf in the gym: for commits, merges, releases, green test runs, a failed run you fixed, a week in a row, and more.
+
+![The card of trophies](docs/trophies.png)
+
+The chat gets a matching look too: a line with your usage limits, the last test run and what waits to be committed or pushed, the time over each of your messages, and a tab with the file name over code.
+
+## What it costs your computer
+
+The house keeps still wherever it can. What does move is moved by the graphics chip, a few times a second. Measured in a hidden browser window of 1920 by 1032, on a laptop with an i7-1355U:
+
+| | Of one processor core |
+| --- | --- |
+| In its rooms, or on its way between them | 11% to 21% |
+| Writing on the board, 26 seconds in every 160 | 25% |
+| Hidden | 0% |
+
+## Privacy
+
+Nothing leaves your computer. The mod keeps its counts (days, commits, test runs, clicks) in one small file with Claude Code's own settings, and reads `git status` and `git diff --numstat` in the folder you work in. It stores none of your messages or code.
+
+## How it works
+
+The whole window behind the chat is one SVG, and it is a function of the clock: given a moment, the code works out where the companion is, what it holds and how far it has written. Drawing it again at any time picks the round up at the same step, so there is little to remember between drawings.
+
+| Folder | What is in it |
+| --- | --- |
+| `hooks/register.tsx` | Listens to the app: messages, commands that ran, agents, questions |
+| `hooks/loft.ts` | What happens to the house: hiding, waiting, growing, helpers |
+| `hooks/growth.ts` | The counts behind the plant and the trophies |
+| `hooks/house/` | The drawing: rooms, furniture, the companion, its round, the writing |
+| `hooks/reply.ts`, `words.ts`, `draw.ts`, `card.ts` | The look of the chat itself |
+| `tests/` | 83 tests, from the length of a quote to a whole session |
+
+To work on it:
+
+```
+git clone https://github.com/Arielkuznets/pixel-loft
+claude --plugin-dir ./pixel-loft
+claude plugin validate ./pixel-loft
+claude plugin test ./pixel-loft
+```
+
+## Good to know
+
+- It draws in the desktop app's Code tab. A terminal shows none of it.
+- It has been used on Windows 11 in Hebrew, where the house stands on the left. In a language that reads from the left it stands on the right, across from the sidebar. That side, macOS and Linux are covered by the tests alone so far.
+- This is a fan project, not made or endorsed by Anthropic. The companion is drawn after the mascot of Claude Code.
+- Each quote was looked up word for word in its source. Three of them, by Seneca, Hillel and Rabbi Tarfon, are translated here.
