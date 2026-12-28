@@ -1,5 +1,4 @@
-// Everything in the house moves on one beat, or on a multiple of it. What changes together is painted together, so the
-// window is painted again only when something in it has moved.
+// Everything in the house moves on one beat, or on a multiple of it, so that what changes together is seen together
 export const BEATS = 30
 
 export const onBeat = (second: number) => Math.round(second * BEATS) / BEATS

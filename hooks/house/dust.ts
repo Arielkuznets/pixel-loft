@@ -1,5 +1,6 @@
 // Orange squares that scatter from the corners of the window and thin out toward the words in its middle. They keep
-// still: they are large, and a large thing that moves has the whole window painted again and again.
+// still, so that a window without the house has nothing in it that moves. The app paints a scene like that once, and one
+// that moves up to sixty times a second.
 
 // The same numbers every time, so the picture never changes between draws
 export function numbers(seed: number) {

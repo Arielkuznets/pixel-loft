@@ -76,13 +76,12 @@ The chat gets a matching look too: a line with your usage limits, the last test 
 
 ## What it costs your computer
 
-The house keeps still wherever it can. What does move is moved by the graphics chip, a few times a second. Measured in a hidden browser window of 1920 by 1032, on a laptop with an i7-1355U:
+The app paints its backdrop anew up to 60 times a second for as long as anything in it moves. With the house in view that keeps about one processor core busy, out of the 12 on the laptop it was measured on, an i7-1355U. You will hardly notice it with the power plugged in. On battery you may.
 
-| | Of one processor core |
-| --- | --- |
-| In its rooms, or on its way between them | 11% to 21% |
-| Writing on the board, 26 seconds in every 160 | 25% |
-| Hidden | 0% |
+It costs next to nothing:
+
+- while the house is hidden, because nothing in the backdrop moves then
+- while you work in another window, because the app puts the house to rest after 20 seconds
 
 ## Privacy
 

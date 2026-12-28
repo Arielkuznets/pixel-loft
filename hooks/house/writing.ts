@@ -162,8 +162,7 @@ export function writingMotion(second: number, isHeld = false): string {
 
 // The quote is on the board in full, under covers in the board's own color. One goes with the chalk and hides what it
 // has yet to write: the rest of its line, whose front leans as the letters do, and all the lines below. The other
-// follows the sponge. A cover only slides, which costs next to nothing; a clip that moves has the whole page painted
-// again for every frame.
+// follows the sponge. A cover that slides is less work to paint than a clip that moves.
 const [HAND_X, HAND_Y] = [WRITE.hand.x, FLOORS.board + WRITE.hand.y]
 const [WIDTH, HEIGHT] = [BOARD.right - BOARD.left, BOARD.foot - BOARD.top]
 const COVERS =

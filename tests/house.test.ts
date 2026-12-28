@@ -216,7 +216,7 @@ test('every class that moves is in the picture', () => {
   }
 })
 
-// A clip or a mask that moves has the page paint the whole window again for every frame of it
+// Of all that moves, a clip is the most work to paint
 test('nothing in a clip moves', () => {
   for (const [clip] of draw(START).matchAll(/<clipPath.*?<\/clipPath>/g)) expect(clip.includes('class=')).toBe(false)
   expect(/\btranslate:|\bscale:|\brotate:/.test(draw(START))).toBe(false)

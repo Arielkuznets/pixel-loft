@@ -113,7 +113,7 @@ export function scene(palette: Palette, house: House, room: number): string {
   const behind = `<rect width="1600" height="1000" fill="${page}"/><rect width="1600" height="1000" fill="url(#lamp)" opacity=".6"/>${dust(palette.status)}`
   // The orange squares are across the window from the house
   const ground = isLeft ? behind : `<g transform="matrix(-1 0 0 1 1600 0)">${behind}</g>`
-  // Nothing in this one moves, so it costs nothing to have there
+  // Nothing in this one moves, so the app paints it once and is done
   if (room === 0 || house.view === 'hidden') return `${open}<defs>${lamp}</defs>${ground}</svg>`
 
   const { at, askedAt, view, viewAt, helpers, growth } = house
