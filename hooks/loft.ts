@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import type { Growth, House } from '../types'
+import type { Facts, Growth, House } from '../types'
 import { NO_GROWTH, asGrowth, earned } from './growth'
 import { FAREWELL, freePost } from './house/helpers'
 import { MOVING, replyTo, roundOf } from './house/scene'
@@ -9,12 +9,15 @@ import { TROPHIES } from './house/trophies'
 
 // What happens to the house. All of it is held as one value, and each change to it is a new drawing.
 
-const NEW: House = { at: 0, behind: 0, askedAt: null, view: 'hidden', viewAt: 0, side: 'left', said: null, helpers: [], growth: NO_GROWTH }
+export const NO_FACTS: Facts = { limits: [], run: null, ahead: 0, changed: 0 }
+const NEW: House = { at: 0, behind: 0, askedAt: null, view: 'hidden', viewAt: 0, side: 'left', said: null, helpers: [], growth: NO_GROWTH, facts: NO_FACTS }
 const house = atom({ plugin: 'pixel-loft', key: 'house' } as const, NEW)
 
 // A drawing that reads it is drawn again when it changes
 export async function houseNow($: EngineInterface): Promise<House> {
-  return read($, house)
+  const held = await read($, house)
+  // A session that an older version of the mod began holds a house without them
+  return { ...held, facts: held.facts ?? NO_FACTS }
 }
 
 type Change = (held: House, now: number) => Partial<House>
@@ -48,6 +51,7 @@ export async function open($: EngineInterface) {
     said: null,
     helpers: held.helpers.filter(({ doneAt }) => doneAt === null),
     growth: asGrowth(growth),
+    facts: held.facts ?? NO_FACTS,
     view: isHidden === true || isNew ? 'hidden' : 'shown',
   }))
   if (isNew && isHidden !== true) await slide($, 'coming')
@@ -84,6 +88,13 @@ export async function follow($: EngineInterface) {
 export async function stand($: EngineInterface, side: House['side']) {
   await $.store.set('side', side)
   await redraw($, () => ({ side }))
+}
+
+// What the sign says. Most news changes nothing on it, and then nothing is drawn.
+export async function tell($: EngineInterface, news: Partial<Facts>) {
+  const { facts } = await houseNow($)
+  const told = { ...facts, ...news }
+  if (JSON.stringify(told) !== JSON.stringify(facts)) await redraw($, held => ({ facts: { ...(held.facts ?? NO_FACTS), ...news } }))
 }
 
 // What waits on the person, each under a name of its own. While anything does, it stands still and calls.

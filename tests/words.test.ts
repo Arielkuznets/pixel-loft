@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import { clip } from '../hooks/draw'
 import { COLOR_PROBLEMS, PALETTE } from '../hooks/palette'
-import { duration, limitTexts, readGit, readRun, toolMark, wishOf } from '../hooks/words'
+import { limitTexts, readGit, readRun, wishOf } from '../hooks/words'
 
 const LIMITS = [
   { kind: 'five_hour', percent: 86, resetsAt: '2026-12-28T15:40:00Z' },
@@ -42,30 +42,12 @@ test('what stands on the page stands out from it', () => {
   expect(contrast(text, sheet)).toBeGreaterThan(9)
 })
 
-describe('readGit', () => {
-  test('reads a branch, what it has to push, and its files', () => {
-    const status = '## feature/search...origin/feature/search [ahead 2, behind 1]\n M src/a.cpp\n?? b.ts\nD  old.py\n M "שם עם רווח.md"\n'
-    const numbers = '12\t3\tsrc/a.cpp\n0\t40\told.py\n-\t-\tpicture.png\n5\t0\tשם עם רווח.md\n'
-    expect(readGit(status, numbers)).toEqual({
-      branch: 'feature/search',
-      ahead: 2,
-      total: 4,
-      files: [
-        { path: 'src/a.cpp', status: 'M', added: 12, removed: 3 },
-        { path: 'b.ts', status: 'U', added: 0, removed: 0 },
-        { path: 'old.py', status: 'D', added: 0, removed: 40 },
-        { path: 'שם עם רווח.md', status: 'M', added: 5, removed: 0 },
-      ],
-    })
-  })
-
-  test('reads a new repository, none, and one with a great many files', () => {
-    expect(readGit('## No commits yet on main\n', '').branch).toBe('main')
-    expect(readGit('', '')).toEqual({ branch: null, ahead: 0, files: [], total: 0 })
-    const many = readGit(`## main\n${'?? x\n'.repeat(500)}`, '')
-    expect(many.total).toBe(500)
-    expect(many.files.length).toBeLessThan(100)
-  })
+test('readGit counts what waits to be pushed and to be committed', () => {
+  expect(readGit('## feature/search...origin/feature/search [ahead 2, behind 1]\n M src/a.cpp\n?? b.ts\nD  old.py\n M "a name with spaces.md"\n')).toEqual({ ahead: 2, changed: 4 })
+  expect(readGit('## main...origin/main [behind 3]\n')).toEqual({ ahead: 0, changed: 0 })
+  expect(readGit('## No commits yet on main\n?? a\n')).toEqual({ ahead: 0, changed: 1 })
+  // Outside of a repository Git says nothing
+  expect(readGit('')).toEqual({ ahead: 0, changed: 0 })
 })
 
 describe('readRun', () => {
@@ -94,6 +76,7 @@ describe('readRun', () => {
 test('the limits say when they reset, and one that is not known is skipped', () => {
   const { hours, week } = limitTexts(LIMITS)
   expect(hours?.text).toMatch(/^5h 86%, resets \d\d:40$/)
+  expect(hours?.brief).toBe('5h 86%')
   expect(week?.text).toBe('week 12%')
   expect(limitTexts([])).toEqual({ hours: undefined, week: undefined })
 })
@@ -105,10 +88,7 @@ test('/loft knows its words, and a wrong one', () => {
   expect(wishOf('pink')).toBeNull()
 })
 
-test('small helpers', () => {
-  expect(duration(5)).toBe('0:05')
-  expect(duration(3725)).toBe('1:02:05')
+test('a name that is too long is cut', () => {
   expect(clip('abcdef', 4)).toBe('abc…')
-  expect(toolMark('mcp__Claude_Browser__navigate', PALETTE).icon).toBe('globe')
-  expect(toolMark('Bash', PALETTE).icon).toBe('shell')
+  expect(clip('abcd', 4)).toBe('abcd')
 })

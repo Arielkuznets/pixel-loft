@@ -9,6 +9,7 @@ import { CLOCK, furnish } from './furniture'
 import { CREW_MOTION, crewOf } from './helpers'
 import { ALWAYS, FLOORS, LOOP, type Room, placeAt, roundAt } from './motion'
 import { PLANT_MOTION, plant } from './plant'
+import { sign } from './sign'
 import { clock, sky } from './sky'
 import { shelf } from './trophies'
 import { BOARD_CLIP, chalkAt, quotesAt, writingMotion } from './writing'
@@ -84,16 +85,27 @@ export const crowdedFrom = ({ pane }: ChatWidth) => (pane ? Math.ceil((pane * LE
 type Side = House['side']
 export const HOUSE_WIDTH = 268
 
-// The scene grows with the window, by its width or else its height, so the house is scaled back to the room it has
+// How far the ground floor and the sign under it are from the middle of the scene, up and down
+const [GROUND, SIGN] = [FLOORS.study - 500 + 4, 62]
+// Windows by how wide they are for their height, in hundredths, a step at a time. From 160 on, the wider one is the less
+// of the scene's height it shows.
+const ASPECTS = [160, 170, 180, 190, 200, 210, 220, 230, 240, 260, 280, 300, 350]
+
+// The scene grows with the window, by its width or else its height. So the house is scaled back to the room it has, and
+// kept clear of the foot of the window, where the sign is pinned at a size of its own.
 function fit(room: number, crowded: number, side: Side) {
-  const scale = (grown: number) => short(Math.min(1, room / (HOUSE_WIDTH * grown)), 3)
+  const edge = side === 'left' ? 0 : 1600
+  const scale = (grown: number) => `.fit{transform:scale(${short(Math.min(1, room / (HOUSE_WIDTH * grown)), 3)})}.px{transform:scale(${short(1 / grown, 3)})}`
   const steps = Array.from({ length: 27 }, (_, index) => 1000 + index * 100)
-  const wide = steps.map(width => `@media (min-width:${width}px){.fit{transform:scale(${scale((width + 99) / 1600)})}}`).join('')
-  const tall = steps.slice(0, 12).map(height => `@media (max-aspect-ratio:8/5) and (min-height:${height - 200}px){.fit{transform:scale(${scale((height - 101) / 1000)})}}`).join('')
-  // A window much wider than it is tall shows less of the scene's height
-  const low = [[20, 0.9], [22, 0.8], [25, 0.7], [28, 0.56]].map(([ratio, share]) => `@media (min-aspect-ratio:${ratio}/10){.low{transform:scale(${share})}}`).join('')
-  const aside = Number.isFinite(crowded) ? `@media (min-width:${crowded}px){.low{display:none}}` : ''
-  return `.fit,.low{transform-origin:${side === 'left' ? 0 : 1600}px 500px}${wide}${tall}${low}${aside}`
+  const wide = steps.map(width => `@media (min-width:${width}px){${scale((width + 99) / 1600)}}`).join('')
+  const tall = steps.slice(0, 12).map(height => `@media (max-aspect-ratio:8/5) and (min-height:${height - 200}px){${scale((height - 101) / 1000)}}`).join('')
+  const low = ASPECTS.map((aspect, index) => {
+    const shown = 80_000 / (ASPECTS[index + 1] ?? aspect + 50)
+    const least = Math.min(1, (shown - SIGN) / GROUND)
+    return `@media (min-aspect-ratio:${aspect}/100){.foot{transform:translate(${edge}px,${short(500 + shown)}px)}${least < 1 ? `.low{transform:scale(${short(least, 3)})}` : ''}}`
+  }).join('')
+  const aside = Number.isFinite(crowded) ? `@media (min-width:${crowded}px){.low,.foot{display:none}}` : ''
+  return `.fit,.low{transform-origin:${edge}px 500px}.foot{transform:translate(${edge}px,1000px)}${wide}${tall}${low}${aside}`
 }
 
 // The house comes and goes a floor at a time, out over the edge of the window
@@ -123,8 +135,10 @@ export function scene(palette: Palette, house: House, room: number, crowded = In
   const behind = `<rect width="1600" height="1000" fill="${page}"/><rect width="1600" height="1000" fill="url(#lamp)" opacity=".6"/>${dust(palette.status)}`
   // The orange squares are across the window from the house
   const ground = isLeft ? behind : `<g transform="matrix(-1 0 0 1 1600 0)">${behind}</g>`
-  // Nothing in this one moves, so the app paints it once and is done
-  if (room === 0 || house.view === 'hidden') return `${open}<defs>${lamp}</defs>${ground}</svg>`
+  // Nothing in these two moves, so the app paints them once and is done
+  if (room === 0) return `${open}<defs>${lamp}</defs>${ground}</svg>`
+  const foot = `<g class="foot"><g class="px">${sign(house.facts, house.view === 'shown' || house.view === 'coming', side, room, palette)}</g></g>`
+  if (house.view === 'hidden') return `${open}<style>${fit(room, crowded, side)}</style><defs>${lamp}</defs>${ground}${foot}</svg>`
 
   const { at, askedAt, view, viewAt, helpers, growth } = house
   const date = new Date(at)
@@ -169,6 +183,6 @@ export function scene(palette: Palette, house: House, room: number, crowded = In
     (helpers.length > 0 ? CREW_MOTION : '') + (isAsking ? WAVING_MOTION : '') + (said === null ? '' : REPLY_MOTION) + (slide?.motion ?? '') + fit(room, crowded, side)
   return (
     `${open}<style>${style}</style><defs>${BOARD_CLIP}${defs}${lamp}</defs>${ground}` +
-    `<g class="low"><g class="fit">${isLeft ? parts : `<g transform="translate(${1600 - HOUSE_WIDTH - 6} 0)">${parts}</g>`}</g></g></svg>`
+    `<g class="low"><g class="fit">${isLeft ? parts : `<g transform="translate(${1600 - HOUSE_WIDTH - 6} 0)">${parts}</g>`}</g></g>${foot}</svg>`
   )
 }

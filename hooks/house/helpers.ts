@@ -10,7 +10,8 @@ import { FLOORS, type Room } from './motion'
 const COLORS = ['#6cb2eb', '#7fc98a', '#c792ea', '#e2c08d', '#f0849a', '#5fc7c0']
 // The floors they take, the first of them first; past six, they share
 const POSTS: readonly Room[] = ['servers', 'study', 'games', 'board', 'gym', 'roof']
-export const CREW_LIMIT = POSTS.length * 2
+// More of them at once would make the drawing longer than the app takes
+export const CREW_LIMIT = 8
 
 const LETTERS = 20
 const LAP = 20

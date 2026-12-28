@@ -30,34 +30,6 @@ export function write(text: string, x: number, y: number, size: number, color: s
   return `<text x="${x.toFixed(1)}" y="${y}" font-family="${isHebrew(text) ? HEBREW_FONT : FONT}" font-size="${size}" fill="${color}" textLength="${widthOf(text, size).toFixed(1)}" lengthAdjust="spacingAndGlyphs"${extra}>${escape(text)}</text>`
 }
 
-// 14 by 14, drawn with a line in the color around it
-const ICON_PATHS = {
-  check: '<path d="M2.500 7.500 5.700 10.500 11.500 3.700"/>',
-  cross: '<path d="M3.500 3.500l7 7M10.500 3.500l-7 7"/>',
-  shell: '<path d="M1.500 2.500h11v9h-11zM4 5.500 5.800 7 4 8.500M7.500 9H10"/>',
-  file: '<path d="M3 1.500h5L11 4.500v8H3zM8 1.500v3h3"/>',
-  pencil: '<path d="M2.500 11.500l.700-2.700L9.500 2.500l2 2-6.300 6.300zM8.300 3.700l2 2"/>',
-  search: '<circle cx="6" cy="6" r="3.800"/><path d="M8.800 8.800 12 12"/>',
-  globe: '<circle cx="7" cy="7" r="5.300"/><path d="M1.700 7h10.600M7 1.700c3 3 3 7.600 0 10.600M7 1.700c-3 3-3 7.600 0 10.600"/>',
-  robot: '<path d="M2.500 5h9v6.500h-9zM7 5V2.500M5 8v.500M9 8v.500"/>',
-  plug: '<path d="M5 1.500V5M9 1.500V5M3.500 5h7v2.500a3.500 3.500 0 0 1-7 0zM7 11v2"/>',
-} as const
-
-export type IconName = keyof typeof ICON_PATHS
-
-export function icon(name: IconName, color: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`
-}
-
-// An arc that turns, for what is still running
-export function spinner(color: string): string {
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round">` +
-    '<style>.a{transform-origin:7px 7px;animation:a 1.2s steps(12) infinite}@keyframes a{to{transform:rotate(360deg)}}</style>' +
-    '<circle cx="7" cy="7" r="5" stroke-opacity="0.25"/><path class="a" d="M7 2a5 5 0 0 1 5 5"/></svg>'
-  )
-}
-
 // The house itself, its lamps on or off, for the button that hides it
 export function houseIcon(isLit: boolean, line: string, lamp: string): string {
   const window = (x: number, y: number) => `<path d="M${x} ${y}h3v3h-3z" fill="${isLit ? lamp : 'none'}" stroke="${isLit ? lamp : line}" stroke-width=".8"/>`

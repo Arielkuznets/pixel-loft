@@ -1,11 +1,9 @@
-export type ChangedFile = { path: string; status: string; added: number; removed: number }
-
-// `total` counts the files past the ones listed too
-export type Repo = { branch: string | null; ahead: number; files: ChangedFile[]; total: number }
-
 export type Limit = { kind: string; percent: number; resetsAt: string | null }
 
-export type Run = { label: string; hasPassed: boolean; at: number }
+export type Run = { label: string; hasPassed: boolean }
+
+// What the sign under the house says: how much of the plan is used, how the last test run went, and what waits in Git
+export type Facts = { limits: Limit[]; run: Run | null; ahead: number; changed: number }
 
 // One agent at work: `post` is the floor it has, and `doneAt` the moment it finished
 export type Helper = { id: string; task: string; post: number; since: number; doneAt: number | null }
@@ -44,6 +42,7 @@ export type House = {
   said: { words: string; at: number } | null
   helpers: Helper[]
   growth: Growth
+  facts: Facts
 }
 
 declare module 'claude-code' {
@@ -51,12 +50,7 @@ declare module 'claude-code' {
     'pixel-loft': {
       isOn: boolean
       house: House
-      repo: Repo
-      limits: Limit[]
-      lastRun: Run | null
-      isCardShown: boolean
       sentAt: StateFamily<number>
-      callSeconds: StateFamily<number>
     }
   }
 }

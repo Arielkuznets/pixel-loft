@@ -4,10 +4,7 @@ import type { On, ThemeSetArgs } from 'claude-code'
 import { FAREWELL } from '../hooks/house/helpers'
 import { MOVING } from '../hooks/house/scene'
 
-const BAND = {
-  plugin: 'pixel-loft', component: 'AbovePrompt', surface: 'desktop',
-  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 20, bodyColumns: 140, scroll: { offset: 0, bodyRows: 20 }, view: {} },
-} as const
+const CARD = { plugin: 'pixel-loft', component: 'CommandOutput', surface: 'desktop', requestId: 'card', viewport: { columns: 98, rows: 51 }, props: { command: 'loft', args: 'trophies', text: 'loft: 2 of 16 trophies', isErrored: false } } as const
 const PROMPT = { plugin: 'pixel-loft', surface: 'desktop', component: 'UserMessage', props: { text: 'שלום', origin: { kind: 'composer' }, isExpanded: false } } as const
 
 const BACKDROP = { plugin: 'pixel-loft', surface: 'desktop', component: 'Backdrop', requestId: 'house', props: { scene: 'loft', plugin: 'pixel-loft', glass: { blur: 0, opacity: 0 } } } as const
@@ -52,52 +49,44 @@ async function drawn($: object) {
 }
 
 const START = { cwd: 'C:\\p\\demo', surface: 'desktop', isInteractive: true } as const
+// Nothing is drawn there: it tells how wide the words run
+const ABOVE = { plugin: 'pixel-loft', component: 'AbovePrompt', surface: 'desktop', requestId: 'above', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 12, bodyColumns: 98, scroll: { offset: 0, bodyRows: 12 }, view: {} } } as const
 
 test('a session wears the look', async ($, on) => {
-  const { themes } = engine(on)
+  const { themes, clock } = engine(on)
   await $.session.start(START)
-  const ui = await $.ui.mount(BAND)
-
+  await clock.advance(0)
   expect(themes).toHaveLength(1)
   expect(themes[0]?.overrideColorScheme).toBe('dark')
   expect(themes[0]?.colors?.codeTheme?.dark).toBe('vscode-dark')
-  await ui.unmount()
 })
 
-test('the band has the limits and what waits to be committed and pushed', async ($, on) => {
-  engine(on)
-  await $.session.start(START)
-  const ui = await $.ui.mount(BAND)
+describe('the sign under the house', () => {
+  test('has the limits and what waits to be committed and pushed', async ($, on) => {
+    const { clock } = engine(on)
+    await $.session.start(START)
+    await clock.advance(5000)
+    const source = await drawn($)
+    for (const text of ['>5h 31%<', '>↑2 to push<', '>2 uncommitted<']) expect(source).toContain(text)
+    // What the app itself already shows stays out
+    expect(source).not.toMatch(/opus|demo|84k|a\.cpp|b\.ts/)
+  })
 
-  for (const text of ['5h 31%', '↑2 to push', /^2 uncommitted/]) {
-    expect(await ui.find({ type: 'Text', text } as never)).toBeDefined()
-  }
-  // As full as the limit is, under its words
-  expect(await ui.find({ type: 'Box', width: '31%' } as never)).toBeDefined()
-  // What the app itself already shows stays out
-  expect(await ui.find({ type: 'Text', text: /opus|demo|84k|a\.cpp|b\.ts/ } as never)).toBeUndefined()
-  await ui.unmount()
-})
+  test('hears of a test run, and is drawn anew for news alone', async ($, on) => {
+    const { clock } = engine(on, { hasGit: false })
+    await $.session.start(START)
+    await clock.advance(5000)
+    await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'pytest -q' } as never)
+    await clock.advance(0)
+    const first = await drawn($)
+    expect(first).toContain('>✗ pytest: 1 failed<')
+    // Its round is drawn from the moment of the last change, so the same drawing says that nothing was drawn since
+    await clock.advance(7000)
+    await $.tool.call({ tool: 'Bash', tool_use_id: 'c', command: 'pytest -q' } as never)
+    await clock.advance(0)
+    expect(await drawn($)).toBe(first)
+  })
 
-test('a narrow window keeps one row, and gives up the least of it first', async ($, on) => {
-  engine(on)
-  await $.session.start(START)
-  const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 34 } })
-  expect(await ui.find({ type: 'Text', text: '5h 31%' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '↑2 to push' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /uncommitted/ } as never)).toBeUndefined()
-  await ui.unmount()
-})
-
-test('a test run reaches the band', async ($, on) => {
-  engine(on, { hasGit: false })
-  await $.session.start(START)
-  await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'pytest -q' } as never)
-  const ui = await $.ui.mount(BAND)
-
-  expect(await ui.find({ type: 'Text', text: /^pytest: 1 failed, \d\d:\d\d$/ } as never)).toBeDefined()
-  expect(await ui.find({ type: 'Svg', alt: 'Failed' } as never)).toBeDefined()
-  await ui.unmount()
 })
 
 test('code in a reply gets a tab and numbered lines, and the words stay words', async ($, on) => {
@@ -123,11 +112,10 @@ test('code in a reply gets a tab and numbered lines, and the words stay words', 
 })
 
 test('an app that refuses the message style still gets the colors', async ($, on) => {
-  const { asked } = engine(on, { refusesStyle: true })
+  const { asked, clock } = engine(on, { refusesStyle: true })
   await $.session.start(START)
-  // The second try runs on after the start has answered; drawing the band waits for it
-  const ui = await $.ui.mount(BAND)
-  await ui.unmount()
+  // The second try runs on after the start has answered
+  await clock.advance(5000)
   expect(asked.themes).toHaveLength(1)
   expect(asked.themes[0]?.style).toBeUndefined()
   expect(asked.themes[0]?.colors).toBeDefined()
@@ -141,9 +129,8 @@ test('/loft off takes all of it off, and a stored off stays off', async ($, on) 
   expect(asked.themes).toHaveLength(1)
   await $.command.run({ command: 'loft', args: 'off' } as never)
   expect(asked.clears).toBe(1)
-  const ui = await $.ui.mount(BAND)
-  expect(await ui.find({ type: 'Text', text: '5h 31%' })).toBeUndefined()
-  expect(await ui.find({ key: 'house' })).toBeUndefined()
+  const ui = await $.ui.mount(BACKDROP)
+  expect(await ui.find({ type: 'Svg' } as never)).toBeUndefined()
   await ui.unmount()
 
   await $.session.start(START)
@@ -160,8 +147,8 @@ test('/loft where there is no room for a house says so, and does not hide it', a
     const beside = { plugin: 'pixel-loft', surface: 'desktop', component: 'BesidePrompt', requestId: 'beside', viewport: { columns: 98, rows: 60 } }
     const side = await $.ui.mount({ ...beside, props: { maxColumns: 0, floatRows: 0, floatColumns: pane, isWorking: false, view: {} } } as never)
     await side.unmount()
-    const band = await $.ui.mount({ ...BAND, viewport: { columns: 98, rows: 60 } } as never)
-    await band.unmount()
+    const above = await $.ui.mount({ ...ABOVE, viewport: { columns: 98, rows: 60 } } as never)
+    await above.unmount()
   }
   const loft = async (args = '') => (await $.command.run({ command: 'loft', args } as never) as { text?: string }).text
   // A chat 960 across: the words fill most of it
@@ -174,29 +161,27 @@ test('/loft where there is no room for a house says so, and does not hide it', a
   expect(await loft()).toMatch(/hidden/)
 })
 
-describe('the button', () => {
+describe('/loft', () => {
   test('sends the house away and brings it back, each in one move', async ($, on) => {
     const { clock } = engine(on)
     await $.session.start(START)
+    const loft = () => $.command.run({ command: 'loft', args: '' } as never)
     // It comes in with the session
     expect(await drawn($)).toMatch(/class="slide"/)
     await clock.advance(MOVING * 1000 + 50)
     expect(await drawn($)).toMatch(/class="walk"/)
     expect(await drawn($)).not.toMatch(/class="slide"/)
 
-    const ui = await $.ui.mount(BAND)
-    expect((await ui.find({ key: 'house' }))?.props.label).toBe('Hide the house')
-    await ui.press({ key: 'house' })
+    await loft()
     expect(await drawn($)).toMatch(/class="slide"/)
-    expect((await ui.find({ key: 'house' }))?.props.label).toBe('Show the house')
+    expect(await drawn($)).toMatch(/>show</)
     await clock.advance(MOVING * 1000 + 50)
     expect(await drawn($)).not.toMatch(/animation/)
 
-    await ui.press({ key: 'house' })
+    await loft()
     expect(await drawn($)).toMatch(/class="slide"/)
     await clock.advance(MOVING * 1000 + 50)
     expect(await drawn($)).toMatch(/class="walk"/)
-    await ui.unmount()
   })
 
   test('turns it about halfway, with no jump', async ($, on) => {
@@ -214,17 +199,11 @@ describe('the button', () => {
     expect(await drawn($)).not.toMatch(/class="slide"/)
   })
 
-  test('is remembered, and is there only where a house would fit', async ($, on) => {
+  test('is remembered in the sessions to come', async ($, on) => {
     engine(on, { stored: { isHidden: true } })
     await $.session.start(START)
     expect(await drawn($)).not.toMatch(/class="walk"/)
-    const ui = await $.ui.mount(BAND)
-    expect((await ui.find({ key: 'house' }))?.props.label).toBe('Show the house')
-    await ui.unmount()
-
-    const narrow = await $.ui.mount({ ...BAND, viewport: { columns: 37, rows: 60 } } as never)
-    expect(await narrow.find({ key: 'house' })).toBeUndefined()
-    await narrow.unmount()
+    expect(await drawn($)).toMatch(/>show</)
   })
 })
 
@@ -273,15 +252,19 @@ describe('the shelf', () => {
     expect(await drawn($)).not.toMatch(/Trophy/)
     await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'pytest -x' } as never)
     expect(await drawn($)).toMatch(/>Trophy! Red to green</)
-    await $.command.run({ command: 'loft', args: 'trophies' } as never)
-    const ui = await $.ui.mount(BAND)
+    expect(await $.command.run({ command: 'loft', args: 'trophies' } as never)).toMatchObject({ text: 'loft: 2 of 16 trophies' })
+    const ui = await $.ui.mount(CARD)
     const card = await ui.find({ type: 'Svg', alt: 'Trophies' } as never)
     expect(String(card?.props.source)).toMatch(/Trophies 2 of 16/)
     await ui.unmount()
     // A narrow chat has it smaller, and still has it
-    const narrow = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 50 } })
+    const narrow = await $.ui.mount({ ...CARD, viewport: { columns: 50, rows: 51 } })
     expect(Number((await narrow.find({ type: 'Svg', alt: 'Trophies' } as never))?.props.width)).toBeLessThan(361)
     await narrow.unmount()
+    // What the command says to anything else stays as the app draws it
+    const other = await $.ui.mount({ ...CARD, props: { ...CARD.props, args: 'hide' } })
+    expect(await other.find({ type: 'Svg' } as never)).toBeUndefined()
+    await other.unmount()
   })
 })
 
@@ -355,11 +338,11 @@ test('the house gives way when a panel leaves the chat narrow, and comes back', 
   const beside = { plugin: 'pixel-loft', surface: 'desktop', component: 'BesidePrompt', requestId: 'beside' }
   const hasHouse = async (words: number, pane: number) => {
     const viewport = { columns: words, rows: 60 }
-    const band = await $.ui.mount({ ...BAND, viewport } as never)
+    const above = await $.ui.mount({ ...ABOVE, viewport } as never)
     const side = await $.ui.mount({ ...beside, viewport, props: { maxColumns: 0, floatRows: 0, floatColumns: pane, isWorking: false, view: {} } } as never)
     const ui = await $.ui.mount(backdrop as never)
     const { source } = (await ui.find({ type: 'Svg' }))?.props ?? {}
-    for (const drawn of [ui, side, band]) await drawn.unmount()
+    for (const drawn of [ui, side, above]) await drawn.unmount()
     return String(source).includes('class="walk"')
   }
   // As the app measures a window 1920 across, alone and with a panel open
@@ -407,43 +390,15 @@ test("a background task's notice stays as the app draws it", async ($, on) => {
   await ui.unmount()
 })
 
-test('a tool row says how it went', async ($, on) => {
-  engine(on)
-  await $.session.start(START)
-  const row = { tool_use_id: 't', tool: 'Bash', input: {}, isRunning: false, isErrored: false, isInterrupted: false }
-  const alts: unknown[] = []
-  for (const state of [{}, { isRunning: true }, { isErrored: true }]) {
-    const ui = await $.ui.mount({ plugin: 'pixel-loft', surface: 'desktop', component: 'ToolUse', requestId: 't', props: { ...row, ...state } })
-    alts.push((await ui.find({ type: 'Svg' }))?.props.alt)
-    expect(await ui.find({ type: 'Text', text: 'engine-row' })).toBeDefined()
-    await ui.unmount()
-  }
-  expect(alts).toEqual(['Done', 'Running', 'Failed'])
-})
-
-test('a group of tool calls stays as the app draws it', async ($, on) => {
+test('a tool call stays as the app draws it, alone or in a group', async ($, on) => {
   engine(on)
   await $.session.start(START)
   const call = { tool_use_id: 't', tool: 'Bash', input: {}, isRunning: false, isErrored: false, isInterrupted: false }
-  const ui = await $.ui.mount({ plugin: 'pixel-loft', surface: 'desktop', component: 'ToolGroup', requestId: 'g', props: { calls: [call], isExpanded: false } } as never)
-  // The app draws the group's own line, and puts what a mod adds on another under it
-  expect(await ui.find({ type: 'Svg' } as never)).toBeUndefined()
-  expect(await ui.find({ type: 'Text', text: 'engine-row' } as never)).toBeDefined()
-  await ui.unmount()
-})
-
-test('the app is asked to draw anew around every turn, but not around the turns of agents', async ($, on) => {
-  engine(on)
-  let count = 0
-  on('ui.invalidate', (_, e, next) => {
-    count += 1
-    return next(e)
-  })
-  await $.session.start(START)
-  const before = count
-  await $.turn.start({ turnId: 't', text: 'x' } as never)
-  await $.turn.complete({ turnId: 't', answer: 'x' } as never)
-  expect(count - before).toBe(2)
-  await $.turn.start({ turnId: 'u', text: 'x', agentId: 'a' } as never)
-  expect(count - before).toBe(2)
+  // The app draws the call's own line, and puts what a mod adds on another under it
+  for (const row of [{ component: 'ToolUse', props: call }, { component: 'ToolGroup', props: { calls: [call], isExpanded: false } }]) {
+    const ui = await $.ui.mount({ plugin: 'pixel-loft', surface: 'desktop', requestId: 'g', ...row } as never)
+    expect(await ui.find({ type: 'Svg' } as never)).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: 'engine-row' } as never)).toBeDefined()
+    await ui.unmount()
+  }
 })

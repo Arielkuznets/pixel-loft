@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import type { House } from '../types'
+import type { Facts, House } from '../types'
 import { trophyCard } from '../hooks/card'
-import { houseIcon, spinner, thinker } from '../hooks/draw'
+import { houseIcon, thinker } from '../hooks/draw'
 import { NO_GROWTH, earned } from '../hooks/growth'
 import { crewOf, freePost } from '../hooks/house/helpers'
 import { BOARD, FLOORS, LOOP, SWAPS, WRITE, placeAt } from '../hooks/house/motion'
 import { plant, stageOf } from '../hooks/house/plant'
 import { QUOTES } from '../hooks/house/quotes'
 import { CALLS, HELLOS, HOUSE_WIDTH, REPLIES, crowdedFrom, replyTo, roomFor, roundOf, scene } from '../hooks/house/scene'
+import { clickedOn, lettersIn, rowsOf, sign } from '../hooks/house/sign'
 import { skyAt, sunHours } from '../hooks/house/sky'
 import { TROPHIES } from '../hooks/house/trophies'
 import { CYCLE, chalkAt, chalkWidth, wrapWords } from '../hooks/house/writing'
 import { PALETTE } from '../hooks/palette'
 
-const HOUSE: House = { at: 0, behind: 0, askedAt: null, view: 'shown', viewAt: 0, side: 'left', said: null, helpers: [], growth: NO_GROWTH }
+const FACTS: Facts = { limits: [{ kind: 'five_hour', percent: 28, resetsAt: '2026-12-28T21:30:00Z' }, { kind: 'seven_day', percent: 85, resetsAt: null }], run: { label: 'ctest: 12 passed', hasPassed: true }, ahead: 2, changed: 3 }
+const HOUSE: House = { at: 0, behind: 0, askedAt: null, view: 'shown', viewAt: 0, side: 'left', said: null, helpers: [], growth: NO_GROWTH, facts: FACTS }
 const ROOM = 322
 const draw = (second: number, state: Partial<House> = {}, room = ROOM) => scene(PALETTE, { ...HOUSE, at: second * 1000, ...state }, room)
 const said = (second: number, words: string) => draw(second, { said: { words, at: second * 1000 } })
@@ -180,7 +182,7 @@ describe('the room it has', () => {
       expect(roomFor({ pane: Math.floor(pane / 7.87), words: 98 })).toBeGreaterThan(0)
       expect(crowded(pane)).toBeLessThan(window)
     }
-    expect(scene(PALETTE, HOUSE, ROOM, 2150)).toMatch(/@media \(min-width:2150px\)\{\.low\{display:none\}\}/)
+    expect(scene(PALETTE, HOUSE, ROOM, 2150)).toMatch(/@media \(min-width:2150px\)\{\.low,\.foot\{display:none\}\}/)
     expect(draw(START)).not.toMatch(/display:none/)
   })
 
@@ -425,6 +427,61 @@ test('the small marks are small, and change only on a beat', () => {
   expect(width).toBeLessThan(60)
   expect(height).toBeLessThan(28)
   for (const [, ease] of source.matchAll(/animation:\w+ [\d.]+s (\S+) infinite/g)) expect(ease).toBe('step-end')
-  expect(spinner('#fff')).toMatch(/steps\(12\)/)
   expect(houseIcon(true, '#fff', '#fd0')).not.toBe(houseIcon(false, '#fff', '#fd0'))
+})
+
+describe('the sign', () => {
+  const says = (facts: Partial<Facts>, letters: number) => rowsOf({ ...FACTS, ...facts }, letters, PALETTE).map(row => row.map(({ text }) => text))
+
+  test('has the limits in one row, and in the other what waits, as far as there is room', () => {
+    const wide = says({}, lettersIn(460))
+    expect(wide[0]?.[0]).toMatch(/^5h 28%, resets \d\d:30$/)
+    expect(wide[0]?.[1]).toBe('week 85%')
+    expect(wide[1]).toEqual(['✓ ctest: 12 passed', '↑2 to push'])
+    expect(says({ run: null }, lettersIn(460))[1]).toEqual(['↑2 to push', '3 uncommitted'])
+    // The smallest house there is has a sign too
+    expect(says({ run: null }, lettersIn(190))).toEqual([['5h 28%', 'week 85%'], ['↑2 to push']])
+  })
+
+  test('takes no more rows than it needs, and always has its switch', () => {
+    const none = { limits: [], run: null, ahead: 0, changed: 0 }
+    expect(says(none, 40)).toEqual([[]])
+    expect(says({ run: null, ahead: 0, changed: 0 }, 60)).toHaveLength(1)
+    for (const facts of [none, FACTS]) for (const [isShown, word] of [[true, 'hide'], [false, 'show']] as const) expect(sign(facts, isShown, 'left', 322, PALETTE)).toMatch(new RegExp(`>${word}<`))
+  })
+
+  test('fits the room, on either side', () => {
+    for (const room of [190, 212, 260, 322, 460]) for (const side of ['left', 'right'] as const) {
+      const [, x = '', width = ''] = /<rect x="(-?[\d.]+)" y="-?[\d.]+" width="([\d.]+)"/.exec(sign({ ...FACTS, run: { label: 'x'.repeat(30), hasPassed: false } }, true, side, room, PALETTE)) ?? []
+      expect(Number(width)).toBeLessThan(room)
+      expect(Math.abs((side === 'left' ? Number(x) : -Number(x) - Number(width)) - 8)).toBeLessThan(0.2)
+    }
+  })
+
+  test('is there with the house gone, and with nothing that moves', () => {
+    const drawing = draw(START, { view: 'hidden' })
+    expect(drawing).toMatch(/>show</)
+    expect(drawing).toMatch(/>week 85%</)
+    expect(drawing).not.toMatch(/animation|transition|@keyframes/)
+    expect(draw(START, {}, 0)).not.toMatch(/>hide</)
+  })
+
+  test('has the foot of the window to itself, whatever the shape of the window', () => {
+    const rules = [...draw(START).matchAll(/min-aspect-ratio:(\d+)\/100\)\{\.foot\{transform:translate\(0px,([\d.]+)px\)\}(?:\.low\{transform:scale\(([\d.]+)\)\})?/g)].map(match => [Number(match[1]), Number(match[2]), Number(match[3] ?? 1)] as const)
+    expect(rules.length).toBeGreaterThan(10)
+    rules.forEach(([aspect, foot, scale], index) => {
+      const next = rules[index + 1]?.[0] ?? aspect + 50
+      // The lowest that the window shows, where it is at its widest for this step: the sign stands on it, the house over it
+      expect(Math.abs(foot - 500 - 80_000 / next)).toBeLessThan(0.2)
+      expect(500 + (FLOORS.study - 500) * scale).toBeLessThan(foot - 59)
+    })
+  })
+
+  test('is told from the house by where the click is', () => {
+    expect(clickedOn({ x: 0.05, y: 62 / 64 }, 'left')).toBe('sign')
+    expect(clickedOn({ x: 0.95, y: 62 / 64 }, 'right')).toBe('sign')
+    expect(clickedOn({ x: 0.05, y: 0.5 }, 'left')).toBe('house')
+    // The chat's own foot, and the margin across from the house, are nobody's
+    for (const [x, y] of [[0.5, 62 / 64], [0.95, 62 / 64], [0.95, 0.5]] as const) expect(clickedOn({ x, y }, 'left')).toBeNull()
+  })
 })
