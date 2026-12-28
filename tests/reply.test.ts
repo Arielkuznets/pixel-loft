@@ -35,9 +35,19 @@ test('the app keeps what it draws better, or what would break apart', () => {
     '```\nout | put\n```',
     '```cpp\nstill open',
     `${CODE}\n\nsee [docs][1]\n\n[1]: https://example.com`,
+    `${CODE}\n\nIt is in [parser.cpp](src/parser.cpp:12).`,
+    `Run it from [the terminal](<#terminal/1>):\n\n${CODE}`,
+    `${CODE}\n\n![the plot](out/plot.png)`,
+    `${CODE}\n\n<details>more</details>`,
     `${CODE}\n${'x'.repeat(41_000)}`,
   ]) {
     expect(splitReply(reply)).toBeNull()
+  }
+})
+
+test('links to the web and tags in code are drawn beside code as ever', () => {
+  for (const words of ['See [the docs](https://example.com/a).', 'It is <https://example.com>.', 'Use `<div>`, or `[a](b)`.', 'So a < b, and c > d.']) {
+    expect(splitReply(`${words}\n\n${CODE}`)?.map(part => part.kind)).toEqual(['prose', 'code'])
   }
 })
 

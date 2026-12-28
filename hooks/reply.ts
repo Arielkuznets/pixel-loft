@@ -39,6 +39,10 @@ export function languageOf(word: string): Language {
 export type Part = { kind: 'prose'; text: string } | { kind: 'code'; language: string; file: string | null; source: string }
 
 const RIGHT_TO_LEFT = /[\u0590-\u08ff]/
+// A link to a file of the project opens in the app's own row, and is bare words in a mod's. The app draws pictures too,
+// and hides some tags.
+const NEEDS_THE_APP = /!\[|\]\((?!\s*<?(?:https?|file):)|<\/?[a-z][\w-]*[\s/>]/i
+const INLINE_CODE = /`[^`\n]*`/g
 
 const FILE = String.raw`[\p{L}\p{N}_.\-/\\]+\.\p{L}[\p{L}\p{N}]{0,9}`
 const FILE_COMMENT = new RegExp(String.raw`^\s*(?://|#|--|;|/\*|<!--)\s*(${FILE})\s*(?:\*/|-->)?\s*$`, 'u')
@@ -88,6 +92,6 @@ export function splitReply(reply: string): Part[] | null {
   if (fence) return null
   endProse()
   // The app gives each paragraph of its own row a direction, and a mod's text gets none: Hebrew would read from the left
-  if (parts.some(part => part.kind === 'prose' && RIGHT_TO_LEFT.test(part.text))) return null
+  if (parts.some(part => part.kind === 'prose' && (RIGHT_TO_LEFT.test(part.text) || NEEDS_THE_APP.test(part.text.replace(INLINE_CODE, ''))))) return null
   return parts.some(part => part.kind === 'code') ? parts : null
 }
