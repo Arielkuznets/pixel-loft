@@ -58,7 +58,7 @@ test('a session wears the look', async ($, on) => {
   await clock.advance(0)
   expect(themes).toHaveLength(1)
   expect(themes[0]?.overrideColorScheme).toBe('dark')
-  expect(themes[0]?.colors?.codeTheme?.dark).toBe('vscode-dark')
+  expect(themes[0]?.colors?.codeTheme?.dark).toBe('slack-dark')
 })
 
 describe('the sign under the house', () => {

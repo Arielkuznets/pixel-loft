@@ -30,6 +30,8 @@ export type Palette = {
   codeTheme: string
   // The code theme's own background, which the app fills a code block with
   sheet: string
+  // Behind the tab over a code block, a step darker than the code
+  strip: string
 }
 
 // Black and plain grays, with the companion's orange for what matters: the person's own words, the message box, headings
@@ -53,8 +55,10 @@ export const PALETTE: Palette = {
   // A quieter shade of it, which many lines of words can sit on
   bubble: '#8c4a35',
   bubbleInk: '#fdf1eb',
-  codeTheme: 'vscode-dark',
-  sheet: '#121314',
+  // The nearest of them to a code editor's own dark theme: its colors, on a gray that stands out from the page
+  codeTheme: 'slack-dark',
+  sheet: '#222222',
+  strip: '#181818',
 }
 
 const { theme, problems } = makeColors({

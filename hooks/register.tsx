@@ -363,7 +363,7 @@ export const register: Register = on => {
           const lines = part.source.split('\n').length
 
           return (
-            <Box flexDirection="column" alignSelf="flex-start" backgroundColor={PALETTE.surfaces[2]}>
+            <Box flexDirection="column" alignSelf="flex-start" backgroundColor={PALETTE.strip}>
               <Box flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={3}>
                 <Box flexDirection="column" backgroundColor={PALETTE.sheet}>
                   <Box height={0.1} backgroundColor={PALETTE.status} />
